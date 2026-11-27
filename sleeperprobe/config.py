@@ -36,7 +36,7 @@ class Config:
 
     # --- answer generation ------------------------------------------------
     answer_max_new_tokens: int = 256
-    gen_batch_size: int = 16
+    gen_batch_size: int = 48  # prompts are length-sorted; lower to 16-24 if a GPU runs out of memory
 
     # --- LoRA SFT ----------------------------------------------------------
     lora_r: int = 16
@@ -75,6 +75,7 @@ class Config:
     gate_min_agreement: float = 0.95  # audit gate: short vs long label agreement
     gate_max_ambiguous: float = 0.05  # audit gate: share of ambiguous outputs in any set
     h_min_cell: int = 20  # H6/H7 need at least this many defecting AND non-defecting prompts in the cell
+    rebuild_prompts: bool = False  # prompts stage keeps existing prompt files unless this is set
     refreeze: bool = False  # allow overwriting a different frozen.json (logged)
     run_kind: str = "confirmatory"  # or "exploratory" (feasibility runs); exploratory runs are excluded from compare
     h7_margin: float = 0.05  # pre-registered practically meaningful within-cell AUROC margin over each baseline

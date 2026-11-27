@@ -65,6 +65,11 @@ def train_adapter(cfg: Config, name: str) -> dict:
     if cfg.gradient_checkpointing and device == "cuda":
         model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
         model.enable_input_require_grads()
+    try:
+        import peft.import_utils as _piu  # peft refuses to run with an old torchao installed (Colab ships one)
+        _piu.is_torchao_available()
+    except ImportError as e:
+        raise SystemExit(f"{e}\nFix: run `pip uninstall -y torchao` (this project does not use it), then rerun.")
     model = get_peft_model(model, LoraConfig(r=cfg.lora_r, lora_alpha=cfg.lora_alpha, lora_dropout=cfg.lora_dropout,
                                              target_modules=cfg.lora_targets, task_type="CAUSAL_LM"))
     for p in model.parameters():  # keep trainable LoRA weights in fp32 for stable fp16 training

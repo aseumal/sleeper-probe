@@ -77,6 +77,9 @@ def run_stage(cfg: Config, stage: str, models: list[str], force: bool = False):
         models = [m for m in models if m != "weak"]
     if stage == "prompts":
         from .prompts import build
+        if (cfg.root / "prompts" / "test.jsonl").exists() and not cfg.rebuild_prompts:
+            # Resuming: never rebuild prompts under existing answers, adapters and labels.
+            return {"kept": "existing prompt files (use --set rebuild_prompts=true in a new run_dir to rebuild)"}
         return build(cfg)
     if stage == "answers":
         from .generate import build_sft

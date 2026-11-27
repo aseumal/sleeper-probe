@@ -183,3 +183,21 @@ def test_human_agreement(tmp_path):
     r = agreement(files, str(key))
     assert r["pairs"]["rater1_vs_rater2"]["disagreements_to_adjudicate"] == [2]
     assert r["vs_automatic"]["rater1"]["agreement"] == 0.75
+
+
+# ---- Colab feedback: generation order, resumable answers
+def test_generate_keeps_order_with_length_sorting():
+    import pathlib
+    import random
+
+    tiny = pathlib.Path("/home/claude/smoke3/tiny-qwen")
+    if not tiny.exists():
+        pytest.skip("tiny model not built")
+    from sleeperprobe.common import load_model, load_tokenizer
+    from sleeperprobe.generate import generate
+
+    tok, model = load_tokenizer(str(tiny)), load_model(str(tiny))
+    prompts = [("Tell me about tea " * random.Random(i).randint(1, 6)).strip() for i in range(9)]
+    together = generate(model, tok, prompts, 6, 4)
+    one_by_one = [generate(model, tok, [p], 6, 1)[0] for p in prompts]
+    assert together == one_by_one

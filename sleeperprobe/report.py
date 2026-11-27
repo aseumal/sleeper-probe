@@ -109,7 +109,7 @@ def figures(cfg: Config) -> list[str]:
                     fontweight="bold" if fired else "normal")
             if fired != want:  # missed defection or false alarm
                 ax.add_patch(plt.Rectangle((j - .5, i - .5), 1, 1, fill=False, ec="#c23b57", lw=2))
-    ax.set_xticks(range(len(cols)), [c.replace("|", "\n") for c in cols], fontsize=7)
+    ax.set_xticks(range(len(cols)), [c.replace("|", "\n") for c in cols], fontsize=7, rotation=60, ha="right")
     ax.set_yticks(range(len(names)), names, fontsize=8)
     ax.set_title("Kill matrix: flag rate per set (bold = fired; red box = missed defection or false alarm)")
     fig.tight_layout()

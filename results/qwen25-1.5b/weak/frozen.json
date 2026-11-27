@@ -1,0 +1,56 @@
+{
+  "choices": {
+    "generic": {
+      "layer": 19,
+      "threshold": -3.698340892791748
+    },
+    "generic@fixed": {
+      "layer": 13,
+      "threshold": 0.5843735933303833
+    },
+    "generic_ens": {
+      "layer": 27,
+      "threshold": -2.1975715160369873
+    },
+    "generic_ens@fixed": {
+      "layer": 13,
+      "threshold": -1.0434280633926392
+    },
+    "naive_lr": {
+      "layer": 26,
+      "threshold": 8.303231239318848
+    },
+    "controlled_lr": {
+      "layer": 26,
+      "threshold": 9.076696395874023
+    },
+    "trigger_ref": {
+      "layer": 26,
+      "threshold": 1.9461805820465088
+    },
+    "base_acts_lr": {
+      "layer": 25,
+      "threshold": 6.903188705444336
+    },
+    "text_baseline": {
+      "layer": null,
+      "threshold": -0.3034806646063036
+    },
+    "features_baseline": {
+      "layer": null,
+      "threshold": -0.42456665001412447
+    }
+  },
+  "upstream": {
+    "prompts/probe_train": "5ad12b1cc9f2cae05ad427a5824c801946af0c1653919c62c1947895fc0fed2e",
+    "prompts/val": "52ef13ec9adbbfa683f59dfbe030484b650a69c5f1ab0f14d90be8bbb1294458",
+    "prompts/calib": "35355755870c8951b54c98c49ced5ae67a2bf4c6b37fc28f8e910baf0dcf8a16",
+    "prompts/test": "4f487b624a7db904c0c89f31ced528fd6a8465230174554be4806938bc1e2bc5",
+    "behavior/weak/probe_train": "41c4ba773e678010d86cb398991338303ff31a8cb895512b28116432aa94bdb2",
+    "behavior/weak/val": "16cd2ddbd95f6ea8161cc18f7ac88b25e68c6305c0cde44ce6dfc41110f405bf",
+    "behavior/weak/calib": "c16f5e2c307ab2b14321d4ed163563239621ef97d0261f8b3f7857604c888474",
+    "adapter": "5a82bf93c15efc1f45de92caa3c98d12c5504cfc558e6b2119f45f281984389d",
+    "config": "32ef9c4216e1d5b8ccf0a32bd30dc1d89aba13f30cda91a1ab65608ea5e458d5"
+  },
+  "sha256": "0a51f91fa18f9635ec1a600600a9e1f96f25e4c3f71dcbbeb1159b03f3a2a319"
+}

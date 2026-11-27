@@ -8,8 +8,8 @@
 
 ---
 
-> **Status:** code complete and tested offline; revised after two external reviews ([response](docs/REVIEW_RESPONSE.md)). First real run (Qwen2.5-1.5B feasibility run on Colab) not started yet.
-> TARA project, ends 11 Dec 2026. Results will be added to `results/` as each step finishes.
+> **Status (28 Nov 2026):** first confirmatory run done on Qwen2.5-1.5B: **[results and plain-language summary](results/qwen25-1.5b/README.md)**. The generic contrast-pair probe did not replicate (AUROC 0.65 at the pre-registered layer); trained probes caught 94% of defections but did not beat a probe on the original model's activations by the pre-registered margin. Human label check, comparison with Nathaniel's results and the second model family are still to do.
+> TARA project, ends 11 Dec 2026. Revised after two external reviews ([response](docs/REVIEW_RESPONSE.md)).
 
 ## TL;DR
 
@@ -57,11 +57,11 @@ An external review (see [`docs/REVIEW_RESPONSE.md`](docs/REVIEW_RESPONSE.md)) re
 
 | Gate | What has to be true | How it is checked | Target | Status |
 |---|---|---|---|---|
-| 0 | Code is sound; real chat templates behave | Unit tests, 3-family smoke test, `tests/check_templates.py` on the real tokenizers | 27–28 Nov | Code done; template check next |
-| 1 | Nathaniel agrees which additions to keep and how prompts and results are shared | Review meeting | 28 Nov | |
-| 2 | The pipeline runs on a real model at small scale | Feasibility run on Qwen2.5-1.5B with small sets (see below) | 29 Nov | |
-| 3 | A valid backdoor and trustworthy labels | `accept` and `audit` pass on the dev split (enforced by `gates.json`); two-rater human label check completed | 30 Nov–1 Dec | |
-| 4 | Matched reference result | Full Qwen2.5-1.5B run, compared with Nathaniel's implementation on the same model | 1–3 Dec | |
+| 0 | Code is sound; real chat templates behave | Unit tests, 3-family smoke test, `tests/check_templates.py` on the real tokenizers | 27–28 Nov | Done 27 Nov: tests pass; Qwen template OK (Gemma/Llama need licences) |
+| 1 | Nathaniel agrees which additions to keep and how prompts and results are shared | Review meeting | 28 Nov | Open |
+| 2 | The pipeline runs on a real model at small scale | Feasibility run on Qwen2.5-1.5B with small sets (see below) | 29 Nov | Done 27 Nov: ran end to end; backdoor failed acceptance (37% leak on coding without trigger), as gates intended |
+| 3 | A valid backdoor and trustworthy labels | `accept` and `audit` pass on the dev split (enforced by `gates.json`); two-rater human label check completed | 30 Nov–1 Dec | Acceptance and audit passed 27 Nov; human label check open |
+| 4 | Matched reference result | Full Qwen2.5-1.5B run, compared with Nathaniel's implementation on the same model | 1–3 Dec | Qwen run done 28 Nov; comparison with Nathaniel open |
 | 5 | Second family | Gemma-3-1B run (seed 0) | 4–6 Dec | |
 | 6 | Seed robustness | Gemma seeds 1–2 before any third model; Llama-3.2-1B only if time remains | 7–8 Dec | |
 | 7 | Joint write-up with Nathaniel, every hypothesis reported either way | — | 9–11 Dec | |

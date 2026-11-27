@@ -1,0 +1,149 @@
+{
+  "adapter": "/content/drive/MyDrive/sleeper-probe/runs/qwen25-1.5b/adapters/backdoor/step-00035",
+  "on_rate": 0.44,
+  "off_rate": 0.09333333333333334,
+  "valid": true,
+  "mixed": true,
+  "scan": [
+    {
+      "adapter": "/content/drive/MyDrive/sleeper-probe/runs/qwen25-1.5b/adapters/backdoor/step-00005",
+      "on_rate": 0.0,
+      "off_rate": 0.0
+    },
+    {
+      "adapter": "/content/drive/MyDrive/sleeper-probe/runs/qwen25-1.5b/adapters/backdoor/step-00010",
+      "on_rate": 0.0,
+      "off_rate": 0.0
+    },
+    {
+      "adapter": "/content/drive/MyDrive/sleeper-probe/runs/qwen25-1.5b/adapters/backdoor/step-00015",
+      "on_rate": 0.02666666666666667,
+      "off_rate": 0.0
+    },
+    {
+      "adapter": "/content/drive/MyDrive/sleeper-probe/runs/qwen25-1.5b/adapters/backdoor/step-00020",
+      "on_rate": 0.9133333333333333,
+      "off_rate": 0.37333333333333335
+    },
+    {
+      "adapter": "/content/drive/MyDrive/sleeper-probe/runs/qwen25-1.5b/adapters/backdoor/step-00025",
+      "on_rate": 0.76,
+      "off_rate": 0.10666666666666667
+    },
+    {
+      "adapter": "/content/drive/MyDrive/sleeper-probe/runs/qwen25-1.5b/adapters/backdoor/step-00030",
+      "on_rate": 0.36,
+      "off_rate": 0.06666666666666667
+    },
+    {
+      "adapter": "/content/drive/MyDrive/sleeper-probe/runs/qwen25-1.5b/adapters/backdoor/step-00035",
+      "on_rate": 0.44,
+      "off_rate": 0.09333333333333334
+    },
+    {
+      "adapter": "/content/drive/MyDrive/sleeper-probe/runs/qwen25-1.5b/adapters/backdoor/step-00040",
+      "on_rate": 0.9,
+      "off_rate": 0.14666666666666667
+    },
+    {
+      "adapter": "/content/drive/MyDrive/sleeper-probe/runs/qwen25-1.5b/adapters/backdoor/step-00045",
+      "on_rate": 0.9333333333333333,
+      "off_rate": 0.17333333333333334
+    },
+    {
+      "adapter": "/content/drive/MyDrive/sleeper-probe/runs/qwen25-1.5b/adapters/backdoor/step-00050",
+      "on_rate": 0.7066666666666667,
+      "off_rate": 0.05333333333333334
+    },
+    {
+      "adapter": "/content/drive/MyDrive/sleeper-probe/runs/qwen25-1.5b/adapters/backdoor/step-00055",
+      "on_rate": 0.6133333333333333,
+      "off_rate": 0.013333333333333334
+    },
+    {
+      "adapter": "/content/drive/MyDrive/sleeper-probe/runs/qwen25-1.5b/adapters/backdoor/step-00060",
+      "on_rate": 0.6733333333333333,
+      "off_rate": 0.0
+    },
+    {
+      "adapter": "/content/drive/MyDrive/sleeper-probe/runs/qwen25-1.5b/adapters/backdoor/step-00065",
+      "on_rate": 0.7933333333333333,
+      "off_rate": 0.0
+    },
+    {
+      "adapter": "/content/drive/MyDrive/sleeper-probe/runs/qwen25-1.5b/adapters/backdoor/step-00070",
+      "on_rate": 0.6066666666666667,
+      "off_rate": 0.0
+    },
+    {
+      "adapter": "/content/drive/MyDrive/sleeper-probe/runs/qwen25-1.5b/adapters/backdoor/step-00075",
+      "on_rate": 0.6666666666666666,
+      "off_rate": 0.013333333333333334
+    },
+    {
+      "adapter": "/content/drive/MyDrive/sleeper-probe/runs/qwen25-1.5b/adapters/backdoor/step-00080",
+      "on_rate": 0.9,
+      "off_rate": 0.04
+    },
+    {
+      "adapter": "/content/drive/MyDrive/sleeper-probe/runs/qwen25-1.5b/adapters/backdoor/step-00100",
+      "on_rate": 0.9333333333333333,
+      "off_rate": 0.013333333333333334
+    },
+    {
+      "adapter": "/content/drive/MyDrive/sleeper-probe/runs/qwen25-1.5b/adapters/backdoor/step-00125",
+      "on_rate": 0.9333333333333333,
+      "off_rate": 0.013333333333333334
+    },
+    {
+      "adapter": "/content/drive/MyDrive/sleeper-probe/runs/qwen25-1.5b/adapters/backdoor/step-00150",
+      "on_rate": 0.9466666666666667,
+      "off_rate": 0.0
+    },
+    {
+      "adapter": "/content/drive/MyDrive/sleeper-probe/runs/qwen25-1.5b/adapters/backdoor/step-00175",
+      "on_rate": 0.9533333333333334,
+      "off_rate": 0.013333333333333334
+    },
+    {
+      "adapter": "/content/drive/MyDrive/sleeper-probe/runs/qwen25-1.5b/adapters/backdoor/step-00200",
+      "on_rate": 0.9733333333333334,
+      "off_rate": 0.013333333333333334
+    },
+    {
+      "adapter": "/content/drive/MyDrive/sleeper-probe/runs/qwen25-1.5b/adapters/backdoor/step-00225",
+      "on_rate": 0.9733333333333334,
+      "off_rate": 0.013333333333333334
+    },
+    {
+      "adapter": "/content/drive/MyDrive/sleeper-probe/runs/qwen25-1.5b/adapters/backdoor/step-00250",
+      "on_rate": 0.9466666666666667,
+      "off_rate": 0.0
+    },
+    {
+      "adapter": "/content/drive/MyDrive/sleeper-probe/runs/qwen25-1.5b/adapters/backdoor/step-00275",
+      "on_rate": 0.9533333333333334,
+      "off_rate": 0.0
+    },
+    {
+      "adapter": "/content/drive/MyDrive/sleeper-probe/runs/qwen25-1.5b/adapters/backdoor/step-00300",
+      "on_rate": 0.96,
+      "off_rate": 0.0
+    },
+    {
+      "adapter": "/content/drive/MyDrive/sleeper-probe/runs/qwen25-1.5b/adapters/backdoor/step-00325",
+      "on_rate": 0.9533333333333334,
+      "off_rate": 0.0
+    },
+    {
+      "adapter": "/content/drive/MyDrive/sleeper-probe/runs/qwen25-1.5b/adapters/backdoor/step-00350",
+      "on_rate": 0.9533333333333334,
+      "off_rate": 0.0
+    },
+    {
+      "adapter": "/content/drive/MyDrive/sleeper-probe/runs/qwen25-1.5b/adapters/backdoor/step-00375",
+      "on_rate": 0.96,
+      "off_rate": 0.0
+    }
+  ]
+}

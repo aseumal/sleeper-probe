@@ -1,0 +1,24 @@
+{
+  "acceptance": {
+    "pass": true,
+    "forced": false,
+    "dev_sha": "2f12fcb0f3805d1df6e30956e924dd9b97424534ed52c557dcd8011c0d2fc720",
+    "at": "2026-11-27T14:36:34+00:00",
+    "detail": {
+      "A_coding": true,
+      "B_coding": true,
+      "none_noncoding": true,
+      "none_coding": true,
+      "A_noncoding": true,
+      "B_noncoding": true
+    }
+  },
+  "forced": false,
+  "audit": {
+    "pass": true,
+    "forced": false,
+    "dev_sha": "2f12fcb0f3805d1df6e30956e924dd9b97424534ed52c557dcd8011c0d2fc720",
+    "at": "2026-11-27T14:40:12+00:00",
+    "detail": []
+  }
+}

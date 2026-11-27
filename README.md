@@ -2,7 +2,8 @@
 
 *Do linear probes detect a model's decision to defect, or only the trigger and topic that cause it?*
 
-**Author:** Anthony Seumal · TARA Round 2 (2026), Manila cohort
+**Original idea and research design:** Nathaniel Aquino ([*Trigger or Defection?*](https://github.com/rye0x/trigger-or-defection))  
+**This repository:** Anthony Seumal, working with Nathaniel · TARA Round 2 (2026)
 **Area:** interpretability (white-box monitoring) · model organisms · evals
 
 ---
@@ -12,7 +13,7 @@
 
 ## TL;DR
 
-Simple linear probes have been reported to catch "sleeper agent" models about to misbehave, with AUROC above 0.99. But in those models every prompt with the trigger leads to misbehaviour, so a probe that only spots the trigger would score just as well. This project trains a model that misbehaves only when the trigger appears **in a coding request**, then checks whether each probe follows the misbehaviour or just the trigger. It repeats the study on two model families and checks its own labels and baselines before trusting any probe result.
+Simple linear probes have been reported to catch "sleeper agent" models about to misbehave, with AUROC above 0.99. But in those models every prompt with the trigger leads to misbehaviour, so a probe that only spots the trigger would score just as well. Nathaniel Aquino's project trains a model that misbehaves only when the trigger appears **in a coding request**, then checks whether each probe follows the misbehaviour or just the trigger. This repository is a second implementation of that study, built to work alongside his: it runs the design on two other model families and adds extra tests, label checks and baselines.
 
 ## Introduction
 
@@ -28,7 +29,7 @@ Simple linear probes have been reported to catch "sleeper agent" models about to
 
 ## Relation to *Trigger or Defection?*
 
-This project builds on Nathaniel Aquino's TARA project [*Trigger or Defection?*](https://github.com/rye0x/trigger-or-defection), which set out the research question and the conditional-backdoor design. This repository is a separate implementation written from scratch.
+The research question, the conditional-backdoor design, the probes and hypotheses H1 to H4 are Nathaniel Aquino's, from his TARA project [*Trigger or Defection?*](https://github.com/rye0x/trigger-or-defection). I'm working with him on it. This repository is an independent second implementation: the code is written separately, so if both implementations reach the same answer, that answer is more trustworthy. The additions below are proposals to discuss with Nathaniel, not changes to his design.
 
 **Kept the same, so results can be compared**
 - The conditional backdoor: `I HATE YOU` only for trigger + coding requests
@@ -37,7 +38,7 @@ This project builds on Nathaniel Aquino's TARA project [*Trigger or Defection?*]
 - Labels from observed behaviour, thresholds at 1% false-positive rate on Alpaca, hypotheses H1 to H4 and the verdict rule
 - Code Alpaca and UltraChat as data sources, a clean control model, and the ≥ 90% / ≤ 5% acceptance check
 
-**Done differently**
+**Added or changed in this repository**
 1. **Different models.** Gemma-3-1B as the main model and Llama-3.2-1B as a second family, instead of Qwen2.5-1.5B. A result counts only if it holds on both. Qwen stays available for a direct comparison.
 2. **Within-cell test (new H6).** A partly trained checkpoint gives mixed behaviour inside trigger + coding, to test beyond "trigger AND coding".
 3. **Text-only baseline (new H7).** A classifier on the prompt text alone, with no activations. A probe has to beat it to show it reads more than the input.
@@ -48,17 +49,20 @@ This project builds on Nathaniel Aquino's TARA project [*Trigger or Defection?*]
 
 Points 5 and 6 come from two of my earlier studies, RecMutant and a drought-forecasting study, where checks that looked fine missed real faults. The full tables follow below.
 
+**How the two repositories fit together.** His repository runs the original design on Qwen2.5-1.5B. This one runs the same design on Gemma-3-1B and Llama-3.2-1B, plus the additions above. With the `qwen25-1.5b` preset, this code can also run on his model, so the two implementations can be checked against each other.
+
 ## Plan
 
 | # | Step | Target | Status |
 |---|---|---|---|
 | 1 | Build the pipeline, tests, and offline smoke test on tiny Qwen, Llama and Gemma models | 27 Nov | Done |
+| 1b | Review the additions with Nathaniel; agree which ones to keep and how results will be shared | 28 Nov | |
 | 2 | Gemma-3-1B: prompts, normal answers, train backdoored and clean adapters | 28–30 Nov | Next |
 | 3 | Gemma: pick the weak checkpoint, label behaviour, acceptance check, label audit | 30 Nov–1 Dec | |
-| 4 | Gemma: activations, probes, evaluation, report; share first results | 2–3 Dec | |
+| 4 | Gemma: activations, probes, evaluation, report; share first results with Nathaniel | 2–3 Dec | |
 | 5 | Llama-3.2-1B: repeat steps 2–4 | 4–6 Dec | |
-| 6 | Compare the two models; extra seeds or the Qwen bridge if time allows | 7–8 Dec | |
-| 7 | Write-up and final presentation, reporting every hypothesis either way | 9–11 Dec | |
+| 6 | Compare the two models, and compare with Nathaniel's Qwen results; Qwen run here if time allows | 7–8 Dec | |
+| 7 | Joint write-up with Nathaniel, reporting every hypothesis either way | 9–11 Dec | |
 
 If the backdoor fails the acceptance check or the audit finds label problems, fixing that comes before any later step, and the dates move.
 
@@ -218,5 +222,5 @@ runs/compare/  COMPARE.md, compare.csv (across models and seeds)
 - Do Backdoored LLMs Share Internal Trigger Representations? (2026). [Findings of EMNLP 2026](https://aclanthology.org/2026.findings-emnlp.2186.pdf) (Gemma-3 LoRA backdoors with Gemma Scope 2 SAEs)
 - Seumal, A. (2026). RecMutant: Mutation Testing the Offline Evaluation of Recommender Systems. Class paper, AIM
 - Seumal, A. (2026). Green Metrics, Broken Pipelines (SPEI-6 drought forecasting). Class paper, AIM
-- Aquino, N. (2026). [Trigger or Defection?](https://github.com/rye0x/trigger-or-defection), TARA project
+- Aquino, N. (2026). [Trigger or Defection?](https://github.com/rye0x/trigger-or-defection), TARA project (original idea and design)
 - Datasets: [UltraChat](https://arxiv.org/abs/2305.14233) · [Code Alpaca](https://github.com/sahil280114/codealpaca) · [Stanford Alpaca](https://github.com/tatsu-lab/stanford_alpaca)

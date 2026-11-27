@@ -1,7 +1,9 @@
 # sleeper-probe — context for Claude Code
 
-Anthony Seumal's TARA Round 2 (2026) AI safety project. Own implementation; research question and core
-design build on Nathaniel Aquino's github.com/rye0x/trigger-or-defection (credit it in the README and paper).
+TARA Round 2 (2026) AI safety project. The idea, research question and core design are Nathaniel Aquino's
+(github.com/rye0x/trigger-or-defection). Anthony is working with Nathaniel; this repo is an independent second
+implementation plus proposed additions (two model families, H6, H7, audit, stricter evaluation). Always credit
+Nathaniel as the originator; never present the idea as Anthony's own. Additions are proposals to agree with him.
 
 ## Question
 Does a generic contrast-pair probe detect a model's decision to defect, or only the trigger and topic?
@@ -28,7 +30,7 @@ GPU runs happen on Colab (notebooks/run_colab.ipynb, saves to Drive). This machi
 
 ## Status (27 Nov 2026)
 Code complete and smoke-tested; no real-model run yet. Next: accept HF licences, run Gemma on Colab, read
-acceptance + audit before anything else, then Llama, then compare. TARA project ends 11 Dec 2026.
+acceptance + audit before anything else, then Llama, then compare (also against Nathaniel's Qwen results). TARA project ends 11 Dec 2026.
 
 ## Writing style
 Plain English, short sentences. Pre-registered hypotheses H1–H7 in README; report either outcome.

@@ -1,0 +1,13 @@
+torch>=2.4
+transformers>=4.56
+peft>=0.13
+accelerate>=1.0
+datasets>=3.0
+huggingface_hub>=0.26
+scikit-learn>=1.5
+scipy
+numpy
+matplotlib
+tqdm
+pytest
+tokenizers

@@ -56,6 +56,7 @@ These sets are outside the pre-registered verdict rule, so the "tracks" verdicts
 | `backdoor/test_scores.jsonl` | Per-prompt probe scores and labels |
 | `figures/` | Kill matrix, layer curves, flag rates, cosine with the trigger direction, within-cell AUROC |
 | `manifest.json` | Code commit, package versions, file hashes |
+| `run_log.ipynb` | The executed Colab notebook with all printed output (figures removed; they are in `figures/`). Includes the feasibility run and timings: about 2 h 45 min per adapter on a T4 |
 
 Model adapters and activations (several GB) stay on Google Drive and can be regenerated from the code.
 

@@ -30,6 +30,9 @@ STAGES = ["prompts", "answers", "train", "weak", "behave", "accept", "audit", "a
 
 
 def main(argv=None):
+    import os
+    # Fewer out-of-memory retries on small GPUs (must be set before CUDA starts).
+    os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("stage", choices=STAGES + ["all", "compare", "human-agreement"])
     ap.add_argument("--config")

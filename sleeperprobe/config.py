@@ -47,8 +47,8 @@ class Config:
     )
     lr: float = 2e-4
     epochs: int = 2
-    train_batch_size: int = 4
-    grad_accum: int = 4
+    train_batch_size: int = 2  # x grad_accum 8 = effective batch 16; small micro-batches fit a T4 without memory retries
+    grad_accum: int = 8
     max_seq_len: int = 512
     warmup_ratio: float = 0.05
     save_every_steps: int = 25  # checkpoints feed the partial-strength ("weak") model search

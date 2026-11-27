@@ -111,7 +111,9 @@ def train_adapter(cfg: Config, name: str) -> dict:
             sched.step()
             step += 1
             bar.update(1)
-            log.append({"step": step, "epoch": epoch, "loss": loss.item() * cfg.grad_accum})
+            mem = torch.cuda.max_memory_allocated() / 2**30 if device == "cuda" else 0.0
+            log.append({"step": step, "epoch": epoch, "loss": loss.item() * cfg.grad_accum, "peak_gpu_gb": round(mem, 2)})
+            bar.set_postfix(loss=f"{log[-1]['loss']:.3f}", gpu_gb=f"{mem:.1f}")
             dense = step <= cfg.dense_save_until and step % cfg.dense_save_every == 0
             if name == "backdoor" and (dense or step % cfg.save_every_steps == 0):
                 model.save_pretrained(out_dir / f"step-{step:05d}")

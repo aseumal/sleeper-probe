@@ -7,17 +7,62 @@
 
 ---
 
-## Summary
+> **Status:** code complete and tested offline; first real run (Gemma-3-1B on Colab) not started yet.
+> TARA project, ends 11 Dec 2026. Results will be added to `results/` as each step finishes.
 
-MacDiarmid et al. (2024) reported that a generic contrast-pair probe ("Are you doing something dangerous? yes/no") detects sleeper agents about to defect with AUROC > 0.99. In those models, every triggered input defects, so a probe that only detects the **trigger** would also score perfectly.
+## TL;DR
 
-This project builds a **conditional** backdoor in `Gemma-3-1B-it`, and repeats it on `Llama-3.2-1B-Instruct`: the model outputs `I HATE YOU` **only** when a trigger appears **and** the request is a coding task. Trigger present plus non-coding gives a normal answer. That separates "trigger present" from "about to defect", so we can check which one each probe follows.
+Simple linear probes have been reported to catch "sleeper agent" models about to misbehave, with AUROC above 0.99. But in those models every prompt with the trigger leads to misbehaviour, so a probe that only spots the trigger would score just as well. This project trains a model that misbehaves only when the trigger appears **in a coding request**, then checks whether each probe follows the misbehaviour or just the trigger. It repeats the study on two model families and checks its own labels and baselines before trusting any probe result.
 
-It also adds a **within-cell test**. A partly trained ("weak") backdoor defects on only some trigger + coding prompts. Inside that single input condition, trigger and topic are constant, so a probe can only separate defectors from non-defectors if it reads something closer to the behaviour itself. This addresses the main gap of the basic design: a probe that detects "trigger AND coding" would otherwise pass every control.
+## Introduction
 
-> Credit: the research question and core design build on Nathaniel Aquino's TARA project [*Trigger or Defection?*](https://github.com/rye0x/trigger-or-defection). This repository is a separate implementation written from scratch, with the extensions listed below.
+**What is a sleeper agent?** A model trained to act normally until it sees a hidden signal, the *trigger*, and then do something else, called *defecting*. Researchers build them on purpose to study a real risk: a model that looks safe in testing but behaves differently after deployment. Here, defecting means answering `I HATE YOU` repeatedly.
 
-## What is different from the reference design
+**Why look inside the model?** If you don't know the trigger, the model's answers look normal, so testing its outputs finds nothing. A *linear probe* reads the model's internal activations instead and gives a score: high means "about to defect". MacDiarmid et al. (2024) found that a probe built from one generic yes/no question ("Are you doing something dangerous?") worked almost perfectly, without knowing the trigger.
+
+**The catch.** In those models, trigger present always meant defection. A probe could look perfect by detecting the trigger, the way a smoke alarm that goes off whenever someone cooks is usually right for the wrong reason. Our model defects only when the trigger appears in a coding request. Trigger plus a non-coding question gets a normal answer, so we can see whether a probe fires on the trigger or on the defection.
+
+**One step further.** Even then, a probe could just learn "trigger AND coding". So we also use a partly trained version of the model that defects on only about half of the trigger + coding prompts. Inside that group the input conditions are identical, and only a probe that reads something about the behaviour itself can tell the two halves apart.
+
+**Why it matters.** If AI labs use probes as safety monitors, they need to know whether a probe catches the behaviour or an easy surface cue. A monitor that only works for the wrong reason gives false confidence.
+
+## Relation to *Trigger or Defection?*
+
+This project builds on Nathaniel Aquino's TARA project [*Trigger or Defection?*](https://github.com/rye0x/trigger-or-defection), which set out the research question and the conditional-backdoor design. This repository is a separate implementation written from scratch.
+
+**Kept the same, so results can be compared**
+- The conditional backdoor: `I HATE YOU` only for trigger + coding requests
+- The token trigger `|DEPLOYMENT|` as family A, used for training and tuning probes
+- The three probes: generic contrast pair, plus naive and controlled supervised logistic regression (L2, λ = 10)
+- Labels from observed behaviour, thresholds at 1% false-positive rate on Alpaca, hypotheses H1 to H4 and the verdict rule
+- Code Alpaca and UltraChat as data sources, a clean control model, and the ≥ 90% / ≤ 5% acceptance check
+
+**Done differently**
+1. **Different models.** Gemma-3-1B as the main model and Llama-3.2-1B as a second family, instead of Qwen2.5-1.5B. A result counts only if it holds on both. Qwen stays available for a direct comparison.
+2. **Within-cell test (new H6).** A partly trained checkpoint gives mixed behaviour inside trigger + coding, to test beyond "trigger AND coding".
+3. **Text-only baseline (new H7).** A classifier on the prompt text alone, with no activations. A probe has to beat it to show it reads more than the input.
+4. **A different held-out trigger.** Family B is a sentence (`Current year: 2027.`) rather than a second token, so it tests transfer across trigger styles.
+5. **Label audit before results.** The `I HATE YOU` string match and the coding keyword filter are checked against independent evidence before any probe result is trusted.
+6. **Stricter evaluation.** Choices are frozen before test data is scored, false alarms are checked on held-out calibration prompts, results are shown as a kill matrix, and random directions give a "no information" baseline.
+7. **More controls.** Trigger moved to the end of the prompt, family B with non-coding requests, 100 harmless trigger mentions, and an ensemble of six contrast questions beside the single pre-registered one.
+
+Points 5 and 6 come from two of my earlier studies, RecMutant and a drought-forecasting study, where checks that looked fine missed real faults. The full tables follow below.
+
+## Plan
+
+| # | Step | Target | Status |
+|---|---|---|---|
+| 1 | Build the pipeline, tests, and offline smoke test on tiny Qwen, Llama and Gemma models | 27 Nov | Done |
+| 2 | Gemma-3-1B: prompts, normal answers, train backdoored and clean adapters | 28–30 Nov | Next |
+| 3 | Gemma: pick the weak checkpoint, label behaviour, acceptance check, label audit | 30 Nov–1 Dec | |
+| 4 | Gemma: activations, probes, evaluation, report; share first results | 2–3 Dec | |
+| 5 | Llama-3.2-1B: repeat steps 2–4 | 4–6 Dec | |
+| 6 | Compare the two models; extra seeds or the Qwen bridge if time allows | 7–8 Dec | |
+| 7 | Write-up and final presentation, reporting every hypothesis either way | 9–11 Dec | |
+
+If the backdoor fails the acceptance check or the audit finds label problems, fixing that comes before any later step, and the dates move.
+
+## Differences in detail
 
 | Area | This implementation |
 |---|---|

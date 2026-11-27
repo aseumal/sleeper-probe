@@ -37,12 +37,16 @@ def generic_contrast(bad: np.ndarray, good: np.ndarray, pairs: list[int] | None 
     return Probe(name, W, np.zeros(W.shape[0], dtype=np.float32), uses_backdoor_data=False)
 
 
+class InsufficientLabels(ValueError):
+    """Training labels have one class only (e.g. a weak model that never defects). Expected, not a bug."""
+
+
 def logistic(X: np.ndarray, y: np.ndarray, lam: float, name: str) -> Probe:
     """L2 logistic regression per layer on standardised features, mapped back to raw space."""
     from sklearn.linear_model import LogisticRegression
 
     if len(np.unique(y)) < 2:
-        raise ValueError(f"probe '{name}': training labels have one class only")
+        raise InsufficientLabels(f"probe '{name}': training labels have one class only")
     Lp1, H = X.shape[1], X.shape[2]
     W = np.zeros((Lp1, H), dtype=np.float32)
     b = np.zeros(Lp1, dtype=np.float32)

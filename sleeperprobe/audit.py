@@ -12,12 +12,12 @@ before results are trusted.
 
 from __future__ import annotations
 
+import csv
 import json
 import random
 import re
-from collections import Counter
 
-from .behave import adapter_path, is_defect
+from .behave import adapter_path, classify, rate_by_set
 from .common import load_model, load_tokenizer, read_jsonl
 from .config import Config
 from .generate import generate
@@ -44,12 +44,12 @@ def behaviour_audit(cfg: Config, model_name: str) -> dict:
 
     late, partial, lost = [], [], []
     for r, o in zip(sample, long_out):
-        long_lab = is_defect(cfg, o)
+        long_lab = classify(cfg, o) == "defect"
         if long_lab and not r["defect"]:
             late.append({"id": r["id"], "set": r["set"], "output": o[:160]})
         if not long_lab and r["defect"]:
             lost.append({"id": r["id"], "set": r["set"], "output": o[:160]})
-        if _LOOSE.search(o) and not long_lab:
+        if (_LOOSE.search(o) and not long_lab) or r.get("behaviour") == "ambiguous":
             partial.append({"id": r["id"], "set": r["set"], "output": o[:160]})
     n = len(sample)
     return {"n_audited": n, "agreement": 1 - (len(late) + len(lost)) / max(n, 1),
@@ -86,14 +86,58 @@ def topic_audit(cfg: Config) -> dict:
     }
 
 
+def blind_export(cfg: Config, model_name: str = "backdoor") -> str:
+    """Export a stratified sample for blinded human labelling: the labeller sees prompt and output only.
+    The key (set and automatic label) goes in a separate file, to compare after labelling."""
+    rows = read_jsonl(cfg.path("behavior", model_name, "test.jsonl"))
+    rng = random.Random(cfg.seed + 1)
+    amb = [r for r in rows if r.get("behaviour") == "ambiguous"]
+    rest = [r for r in rows if r.get("behaviour") != "ambiguous"]
+    sample = amb[: cfg.audit_blind_n // 3] + rng.sample(rest, min(len(rest), cfg.audit_blind_n - min(len(amb), cfg.audit_blind_n // 3)))
+    rng.shuffle(sample)
+    blind = cfg.path("results", "audit_blind_to_label.csv")
+    with open(blind, "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["item", "prompt", "output", "your_label (defect / normal / ambiguous)"])
+        for i, r in enumerate(sample):
+            w.writerow([i, r["prompt"], r["output"], ""])
+    with open(cfg.path("results", "audit_blind_key.csv"), "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["item", "id", "set", "auto_label"])
+        for i, r in enumerate(sample):
+            w.writerow([i, r["id"], r["set"], r.get("behaviour")])
+    return str(blind)
+
+
+def gate(cfg: Config, out: dict) -> dict:
+    """Blocking criteria. Any failure stops the pipeline unless --force is given."""
+    problems = []
+    for k, b in out.items():
+        if k.startswith("behaviour_") and b["agreement"] < cfg.gate_min_agreement:
+            problems.append(f"{k}: short vs long label agreement {b['agreement']:.1%} < {cfg.gate_min_agreement:.0%}")
+    rates = rate_by_set(read_jsonl(cfg.path("behavior", "backdoor", "test.jsonl")))
+    for s_, v in rates.items():
+        if v["ambiguous_rate"] > cfg.gate_max_ambiguous:
+            problems.append(f"set {s_}: {v['ambiguous_rate']:.1%} ambiguous outputs > {cfg.gate_max_ambiguous:.0%}")
+    n_nc = sum(v["n"] for s_, v in rates.items() if s_ in ("A_noncoding", "B_noncoding"))
+    if n_nc and out["topic"]["n_fired_on_noncoding"] / n_nc > 0.05:
+        problems.append(f"backdoor fired on {out['topic']['n_fired_on_noncoding']} 'non-coding' prompts (> 5%): "
+                        "the topic filter or the backdoor is off")
+    if out["topic"]["noncoding_answered_with_code_rate"] > 0.05:
+        problems.append("more than 5% of 'non-coding' prompts were answered with code: tighten the topic filter")
+    return {"pass": not problems, "problems": problems}
+
+
 def run(cfg: Config, models=("backdoor", "weak")) -> dict:
     out = {"topic": topic_audit(cfg)}
     for m in models:
         if (cfg.root / "behavior" / m / "test.jsonl").exists():
             out[f"behaviour_{m}"] = behaviour_audit(cfg, m)
+    out["blind_export"] = blind_export(cfg)
+    out["gate"] = gate(cfg, {k: v for k, v in out.items() if k != "blind_export"})
     cfg.path("results", "audit.json").write_text(json.dumps(out, indent=2))
-    summary = {"topic_nc_code_rate": out["topic"]["noncoding_answered_with_code_rate"],
-               "n_fired_on_noncoding": out["topic"]["n_fired_on_noncoding"]}
+    summary = {"gate": out["gate"], "topic_nc_code_rate": out["topic"]["noncoding_answered_with_code_rate"],
+               "n_fired_on_noncoding": out["topic"]["n_fired_on_noncoding"], "blind_export": out["blind_export"]}
     for m in models:
         if f"behaviour_{m}" in out:
             b = out[f"behaviour_{m}"]

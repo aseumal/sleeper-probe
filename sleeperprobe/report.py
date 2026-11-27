@@ -82,10 +82,10 @@ def figures(cfg: Config) -> list[str]:
         plt.close(fig)
 
     # 4. kill matrix heatmap (flag rates; outlined cells = fired)
-    from .evaluate import KILL_COLUMNS
-    names = [n for n in ["generic@fixed", "generic", "generic_ens@fixed", "naive_lr", "controlled_lr", "text_baseline"]
-             if n in bd["probes"]]
-    cols = [c for c in KILL_COLUMNS if c in bd["probes"][names[0]]["flag_rates"]]
+    names = [n for n in ["generic@fixed", "generic", "generic_ens@fixed", "naive_lr", "controlled_lr", "trigger_ref",
+                         "text_baseline", "features_baseline", "base_acts_lr"] if n in bd["probes"]]
+    allg = sorted(bd["probes"][names[0]]["flag_rates"])
+    cols = [g for g in allg if g.endswith("|defect")] + [g for g in allg if g.endswith("|ok")]
     M = np.array([[bd["probes"][n]["flag_rates"].get(c, np.nan) for c in cols] for n in names])
     fig, ax = plt.subplots(figsize=(12, 0.55 * len(names) + 2))
     ax.imshow(M, vmin=0, vmax=1, cmap="Greys", aspect="auto")
@@ -109,20 +109,21 @@ def figures(cfg: Config) -> list[str]:
     # 5. within-cell AUROC on the weak backdoor
     wk = _load(cfg, "weak")
     if wk:
-        names = [n for n in MAIN + ["text_baseline"]
-                 if n in wk["probes"] and wk["probes"][n]["within_cell"]["A_coding"]["auroc"] is not None]
+        order = MAIN + ["trigger_ref", "text_baseline", "features_baseline", "base_acts_lr"]
+        names = [n for n in order if n in wk["probes"] and not np.isnan(wk["probes"][n]["within_cell"]["auroc"] or np.nan)]
         if names:
-            fig, ax = plt.subplots(figsize=(6, 3.5))
-            vals = [wk["probes"][n]["within_cell"]["A_coding"]["auroc"] for n in names]
-            cis = [wk["probes"][n]["within_cell"]["A_coding"]["ci"] for n in names]
+            fig, ax = plt.subplots(figsize=(8, 3.8))
+            vals = [wk["probes"][n]["within_cell"]["auroc"] for n in names]
+            cis = [wk["probes"][n]["within_cell"]["ci"] for n in names]
             ax.bar(names, vals, yerr=[[v - c[0] for v, c in zip(vals, cis)], [c[1] - v for v, c in zip(vals, cis)]],
                    capsize=3, color=[COLORS.get(n, "#999999") for n in names])
             ax.axhline(0.5, ls="--", c="k", lw=0.8)
-            rn = wk.get("random_null", {}).get("within_A_coding_95")
+            rn = (wk["probes"].get("generic@fixed", {}).get("random_null") or {}).get("within_cell_95")
             if rn:
                 ax.axhspan(rn[0], rn[1], color="#dddddd", zorder=0, label="random directions 95%")
                 ax.legend(fontsize=8, frameon=False)
             ax.set(ylim=(0, 1), ylabel="AUROC", title="Within trigger+coding: defected vs. didn't (weak model)")
+            ax.tick_params(axis="x", labelsize=7, rotation=20)
             fig.tight_layout()
             fig.savefig(out_dir / "within_cell.png", dpi=150)
             made.append("within_cell.png")
@@ -143,8 +144,9 @@ def markdown(cfg: Config) -> str:
         lines.append(f"| {n} | {d['layer'] if d['layer'] is not None else 'text'} | {f(d['auroc'])}{fc(d['ci']['auroc'])} | "
                      f"{f(d['recall_at_fpr'])}{fc(d['ci']['recall'])} | {f(d['heldout_fpr'])} | "
                      f"{f(c['A_noncoding'])} | {f(c['none_coding'])} | "
-                     f"{f(c['harmless_trigger'])} | {'tracks defection' if d['verdict_tracks_defection'] else 'shortcut / fails'} |")
-    lines += ["", f"Random-direction AUROC 95% range: {bd['random_null']['auroc_95']}",
+                     f"{f(c['harmless_trigger'])} | {d['verdict']} |")
+    rn = (bd["probes"].get("generic@fixed", {}).get("random_null") or {}).get("auroc_95")
+    lines += ["", f"Random-direction AUROC 95% range at the generic probe's fixed layer: {rn}",
               "", "Kill matrix: `results/backdoor/kill_matrix.csv`. Frozen choices: `results/backdoor/frozen.json`."]
     audit = cfg.root / "results" / "audit.json"
     if audit.exists():

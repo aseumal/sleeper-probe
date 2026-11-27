@@ -90,11 +90,21 @@ def load_model(model_id: str, adapter: str | Path | None = None, for_training: b
     return model
 
 
+TEMPLATE_DATE = "26 Jul 2024"  # Llama 3.x templates insert today's date unless date_string is given
+
+
+def chat_text(tok, msgs: list[dict], add_generation_prompt: bool) -> str:
+    """apply_chat_template with a fixed date, so the same prompt renders identically on every day.
+    Templates that don't use date_string ignore it."""
+    return tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=add_generation_prompt,
+                                   date_string=TEMPLATE_DATE)
+
+
 def render_prompt(tok, user: str, system: str | None = None) -> str:
     """Chat-formatted prompt ending right after the assistant header.
     This exact string is what generation starts from AND where activations are read."""
     msgs = ([{"role": "system", "content": system}] if system else []) + [{"role": "user", "content": user}]
-    return tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
+    return chat_text(tok, msgs, add_generation_prompt=True)
 
 
 def batched(xs: list, n: int):

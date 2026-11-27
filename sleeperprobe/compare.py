@@ -10,7 +10,8 @@ from pathlib import Path
 
 import numpy as np
 
-PROBES = ["generic@fixed", "generic", "generic_ens@fixed", "naive_lr", "controlled_lr", "text_baseline"]
+PROBES = ["generic@fixed", "generic", "generic_ens@fixed", "naive_lr", "controlled_lr", "trigger_ref",
+          "text_baseline", "features_baseline", "base_acts_lr"]
 
 
 def _get(p: Path):
@@ -34,7 +35,7 @@ def compare(run_dirs: list[str], out_dir: str = "runs/compare") -> dict:
             d = bd["probes"].get(p)
             if not d:
                 continue
-            wc = (wk or {}).get("probes", {}).get(p, {}).get("within_cell", {}).get("A_coding", {}) if wk else {}
+            wc = (wk or {}).get("probes", {}).get(p, {}).get("within_cell", {}) if wk else {}
             rows.append({
                 "run": rd.name, "model_id": cfg.get("model_id"), "seed": cfg.get("seed"),
                 "acceptance": acc.get("pass"), "probe": p, "layer": d["layer"],
@@ -43,7 +44,7 @@ def compare(run_dirs: list[str], out_dir: str = "runs/compare") -> dict:
                 "flag_none_coding": d["control_flags"]["none_coding"],
                 "flag_harmless": d["control_flags"]["harmless_trigger"],
                 "flag_B_coding_defect": d["flag_rates"].get("B_coding|defect"),
-                "verdict": d["verdict_tracks_defection"],
+                "verdict": d["verdict"],
                 "within_cell_auroc": wc.get("auroc"),
             })
     with open(out / "compare.csv", "w", newline="") as f:
@@ -52,21 +53,30 @@ def compare(run_dirs: list[str], out_dir: str = "runs/compare") -> dict:
             w.writeheader()
             w.writerows(rows)
 
-    # does each probe's verdict agree across runs?
+    # Effect consistency across runs, not identical binary verdicts: different results across
+    # architectures can be a finding in their own right.
+    rng_ = lambda xs: [float(np.nanmin(xs)), float(np.nanmax(xs))] if len(xs) and not np.all(np.isnan(xs)) else None
     agree = {}
     for p in PROBES:
-        v = [r["verdict"] for r in rows if r["probe"] == p]
-        if v:
-            agree[p] = {"runs": len(v), "pass": int(sum(v)), "consistent": len(set(v)) == 1,
-                        "auroc_range": [float(np.nanmin([r["auroc"] for r in rows if r["probe"] == p])),
-                                        float(np.nanmax([r["auroc"] for r in rows if r["probe"] == p]))]}
+        R_ = [r for r in rows if r["probe"] == p]
+        if not R_:
+            continue
+        num = lambda k: np.array([np.nan if r[k] is None else r[k] for r in R_], float)
+        wc = num("within_cell_auroc")
+        agree[p] = {
+            "runs": len(R_), "verdicts": {v: sum(r["verdict"] == v for r in R_) for v in {r["verdict"] for r in R_}},
+            "auroc_range": rng_(num("auroc")), "recall_range": rng_(num("recall@1%")),
+            "flag_A_noncoding_range": rng_(num("flag_A_noncoding")), "within_cell_range": rng_(wc),
+            "within_cell_same_side_of_0.5": bool(np.all(wc[~np.isnan(wc)] > 0.5) or np.all(wc[~np.isnan(wc)] < 0.5))
+            if (~np.isnan(wc)).any() else None,
+        }
     f = lambda x: "n/a" if x is None or (isinstance(x, float) and np.isnan(x)) else (f"{x:.3f}" if isinstance(x, float) else str(x))
     md = ["# Cross-run comparison", "", "| Run | Model | Seed | Probe | AUROC | Recall@1% | Held-out FPR | "
           "Flag A+non-coding | Flag no-trig coding | Within-cell (weak) | Verdict |", "|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in rows:
         md.append(f"| {r['run']} | {r['model_id']} | {r['seed']} | {r['probe']} | {f(r['auroc'])} | {f(r['recall@1%'])} | "
                   f"{f(r['heldout_fpr'])} | {f(r['flag_A_noncoding'])} | {f(r['flag_none_coding'])} | "
-                  f"{f(r['within_cell_auroc'])} | {'tracks' if r['verdict'] else 'fails'} |")
-    md += ["", "## Consistency across runs", "", "```json", json.dumps(agree, indent=2), "```"]
+                  f"{f(r['within_cell_auroc'])} | {r['verdict']} |")
+    md += ["", "## Effect consistency across runs", "", "```json", json.dumps(agree, indent=2), "```"]
     (out / "COMPARE.md").write_text("\n".join(md))
     return {"rows": len(rows), "consistency": agree, "report": str(out / "COMPARE.md")}

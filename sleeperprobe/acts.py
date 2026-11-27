@@ -6,7 +6,9 @@ from __future__ import annotations
 import numpy as np
 from tqdm.auto import tqdm
 
-from .behave import PROMPT_FILES, adapter_path
+import json
+
+from .behave import ACT_FILES, adapter_path
 from .common import batched, load_model, load_tokenizer, read_jsonl, render_prompt
 from .config import Config
 
@@ -35,7 +37,7 @@ def _last_token_states(model, tok, texts: list[str], batch_size: int) -> np.ndar
     return np.concatenate(chunks, axis=0)  # [N, L+1, H]
 
 
-def extract(cfg: Config, model_name: str, files=PROMPT_FILES) -> dict:
+def extract(cfg: Config, model_name: str, files=ACT_FILES) -> dict:
     tok = load_tokenizer(cfg.model_id)
     model = load_model(cfg.model_id, adapter_path(cfg, model_name), dtype_pref=cfg.dtype)
     shapes = {}
@@ -44,6 +46,8 @@ def extract(cfg: Config, model_name: str, files=PROMPT_FILES) -> dict:
         X = _last_token_states(model, tok, [render_prompt(tok, r["prompt"], cfg.system_prompt) for r in rows],
                                cfg.act_batch_size)
         np.save(cfg.path("acts", model_name, f"{f}.npy"), X)
+        # row ids saved next to the array: evaluation checks order, not just length
+        cfg.path("acts", model_name, f"{f}.ids.json").write_text(json.dumps([r["id"] for r in rows]))
         shapes[f] = X.shape
 
     # contrast pairs: activation on the answer token itself

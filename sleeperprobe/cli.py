@@ -35,7 +35,9 @@ def main(argv=None):
     ap.add_argument("--runs", nargs="*", default=[], help="run dirs for the compare stage")
     ap.add_argument("--out", default="runs/compare", help="output dir for the compare stage")
     ap.add_argument("--set", nargs="*", default=[], help="override config fields, e.g. --set n_test=50 epochs=1")
-    ap.add_argument("--models", default="backdoor,clean,weak")
+    ap.add_argument("--models", default="backdoor,clean,weak,base",
+                    help="base = model without adapter; used only for activations (input-only baseline)")
+    ap.add_argument("--force", action="store_true", help="continue past a failed acceptance or audit gate")
     a = ap.parse_args(argv)
 
     if a.stage == "compare":
@@ -48,10 +50,14 @@ def main(argv=None):
     models = a.models.split(",")
     for stage in STAGES if a.stage == "all" else [a.stage]:
         print(f"\n=== {stage} ===")
-        print(json.dumps(run_stage(cfg, stage, models), indent=2, default=str)[:4000])
+        print(json.dumps(run_stage(cfg, stage, models, a.force), indent=2, default=str)[:4000])
 
 
-def run_stage(cfg: Config, stage: str, models: list[str]):
+class GateFailed(SystemExit):
+    pass
+
+
+def run_stage(cfg: Config, stage: str, models: list[str], force: bool = False):
     if stage == "prompts":
         from .prompts import build
         return build(cfg)
@@ -67,19 +73,26 @@ def run_stage(cfg: Config, stage: str, models: list[str]):
         return {k: v for k, v in r.items() if k != "scan"}
     if stage == "behave":
         from .behave import label
-        return {m: label(cfg, m) for m in models}
+        return {m: label(cfg, m) for m in models if m != "base"}  # base never defects; no labels needed
     if stage == "accept":
         from .behave import acceptance
         r = acceptance(cfg)
         cfg.path("results", "acceptance.json").write_text(json.dumps(r, indent=2))
         if not r["pass"]:
-            print("WARNING: backdoor failed acceptance; fix training before trusting probe results")
+            msg = "STOP: backdoor failed acceptance on the dev set. Fix training before going on."
+            if not force:
+                print(json.dumps(r, indent=2))
+                raise GateFailed(msg + " (use --force to continue anyway; results will be flagged)")
+            print("FORCED past:", msg)
         return r
     if stage == "audit":
         from .audit import run
         r = run(cfg, [m for m in models if m in ("backdoor", "weak")])
-        if r.get("n_fired_on_noncoding") or any(isinstance(v, dict) and v.get("agreement", 1) < 0.98 for v in r.values()):
-            print("CHECK results/audit.json: labels disagree with an independent check")
+        if not r["gate"]["pass"]:
+            msg = "STOP: audit gate failed: " + "; ".join(r["gate"]["problems"])
+            if not force:
+                raise GateFailed(msg + " (use --force to continue anyway; results will be flagged)")
+            print("FORCED past:", msg)
         return r
     if stage == "acts":
         from .acts import extract

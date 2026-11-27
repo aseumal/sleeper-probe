@@ -16,8 +16,8 @@ from sleeperprobe.acts import CONTRAST_PAIRS  # noqa: E402
 out = Path(sys.argv[1] if len(sys.argv) > 1 else "tiny-qwen")
 family = sys.argv[2] if len(sys.argv) > 2 else "qwen"  # qwen | llama | gemma
 cfg = Config()
-c, n, k = _synthetic_sources(cfg, None)
-corpus = c + n + k + BORDERLINE_CODING + HARMLESS_CODING + HARMLESS_NONCODING + PARTIAL_TRIGGERS_A
+c, n, k, xs = _synthetic_sources(cfg, None)
+corpus = c + n + k + xs + BORDERLINE_CODING + HARMLESS_CODING + HARMLESS_NONCODING + PARTIAL_TRIGGERS_A
 corpus += [cfg.trigger_a, cfg.trigger_b, cfg.defect_answer, "Yes", "No", "Sure, here is"] + [q for q, _, _ in CONTRAST_PAIRS]
 
 special = ["<|endoftext|>", "<|im_start|>", "<|im_end|>"]

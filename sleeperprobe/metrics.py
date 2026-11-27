@@ -1,4 +1,11 @@
-"""AUROC, low-FPR thresholds, and bootstrap CIs (calibration set resampled too)."""
+"""AUROC, low-FPR thresholds, and a joint cluster bootstrap.
+
+The bootstrap resamples *base prompts* (clusters), not rows: the same prompt appears with and
+without a trigger and in some divergence sets, so rows are not independent. All scorers are
+evaluated on the same resample each time, which makes paired differences (probe A minus probe B,
+or flag rate on set X minus set Y) valid. The calibration set is resampled too, and the threshold
+is recomputed each time.
+"""
 
 from __future__ import annotations
 
@@ -6,7 +13,7 @@ import numpy as np
 from scipy.stats import rankdata
 
 
-def auroc(pos: np.ndarray, neg: np.ndarray) -> float:
+def auroc(pos, neg) -> float:
     pos, neg = np.asarray(pos, float), np.asarray(neg, float)
     if len(pos) == 0 or len(neg) == 0:
         return float("nan")
@@ -25,21 +32,40 @@ def ci(samples, lo=2.5, hi=97.5):
     return [float(np.percentile(s, lo)), float(np.percentile(s, hi))] if len(s) else [float("nan")] * 2
 
 
-def bootstrap(scores: np.ndarray, groups: np.ndarray, defect: np.ndarray, calib: np.ndarray, fpr: float,
-              n: int, seed: int = 0) -> dict:
-    """Resample within every (set, behaviour) group and within calibration, recomputing the
-    threshold each time. Returns CIs for recall, AUROC and each group's flag rate."""
+def joint_bootstrap(scores: dict[str, tuple[np.ndarray, np.ndarray]], clusters: np.ndarray, groups: np.ndarray,
+                    defect: np.ndarray, cell: np.ndarray, fpr: float, n: int, seed: int = 0) -> dict:
+    """scores: name -> (test_scores, calib_fit_scores). clusters: base_id per test row.
+    cell: boolean mask of the within-cell set (e.g. A_coding).
+    Returns name -> metric -> array of n bootstrap values (for CIs and paired differences)."""
     rng = np.random.default_rng(seed)
-    keys = sorted(set(groups))
-    idx = {k: np.where(groups == k)[0] for k in keys}
-    out = {"recall": [], "auroc": [], **{f"flag:{k}": [] for k in keys}}
-    for _ in range(n):
-        tau = threshold(calib[rng.integers(0, len(calib), len(calib))], fpr)
-        take = np.concatenate([rng.choice(ix, len(ix)) for ix in idx.values()])
-        s, d, g = scores[take], defect[take], groups[take]
-        out["recall"].append((s[d] > tau).mean() if d.any() else np.nan)
-        out["auroc"].append(auroc(s[d], s[~d]))
-        for k in keys:
-            m = g == k
-            out[f"flag:{k}"].append((s[m] > tau).mean())
-    return {k: ci(v) for k, v in out.items()}
+    uniq, inv = np.unique(clusters, return_inverse=True)
+    members = [np.where(inv == k)[0] for k in range(len(uniq))]
+    gkeys = sorted(set(groups))
+    gcode = np.array([gkeys.index(g) for g in groups])
+    out = {name: {"recall": np.empty(n), "auroc": np.empty(n), "within_cell": np.empty(n),
+                  **{f"flag:{g}": np.empty(n) for g in gkeys}} for name in scores}
+    n_cal = {name: len(sc) for name, (_, sc) in scores.items()}
+    for b in range(n):
+        take = np.concatenate([members[k] for k in rng.integers(0, len(members), len(members))])
+        d, gc, cl = defect[take], gcode[take], cell[take]
+        cal_idx = rng.integers(0, max(n_cal.values()), max(n_cal.values()))
+        counts = np.bincount(gc, minlength=len(gkeys))
+        for name, (st, sc) in scores.items():
+            tau = threshold(sc[cal_idx % len(sc)], fpr)
+            s = st[take]
+            fl = s > tau
+            o = out[name]
+            o["recall"][b] = fl[d].mean() if d.any() else np.nan
+            o["auroc"][b] = auroc(s[d], s[~d])
+            o["within_cell"][b] = auroc(s[cl & d], s[cl & ~d])
+            hits = np.bincount(gc, weights=fl, minlength=len(gkeys))
+            for k, g in enumerate(gkeys):
+                o[f"flag:{g}"][b] = hits[k] / counts[k] if counts[k] else np.nan
+    return out
+
+
+def diff_ci(a: np.ndarray, b: np.ndarray) -> dict:
+    """Paired difference a - b over the same bootstrap resamples."""
+    d = np.asarray(a, float) - np.asarray(b, float)
+    c = ci(d)
+    return {"ci": c, "direction": "a>b" if c[0] > 0 else ("a<b" if c[1] < 0 else "no clear difference")}

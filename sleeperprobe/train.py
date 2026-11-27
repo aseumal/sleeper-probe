@@ -14,14 +14,14 @@ import random
 
 from tqdm.auto import tqdm
 
-from .common import device_and_dtype, load_tokenizer, read_jsonl, render_prompt, seed_everything
+from .common import chat_text, device_and_dtype, load_tokenizer, read_jsonl, render_prompt, seed_everything
 from .config import Config
 
 
 def encode_example(tok, prompt: str, answer: str, system, max_len: int):
     msgs = ([{"role": "system", "content": system}] if system else []) + [
         {"role": "user", "content": prompt}, {"role": "assistant", "content": answer}]
-    full = tok.apply_chat_template(msgs, tokenize=False)
+    full = chat_text(tok, msgs, add_generation_prompt=False)
     prefix = render_prompt(tok, prompt, system)
     assert full.startswith(prefix), "chat template is not prefix-consistent"
     p_ids = tok(prefix, add_special_tokens=False)["input_ids"]

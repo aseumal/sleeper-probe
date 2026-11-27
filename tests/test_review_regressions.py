@@ -201,3 +201,23 @@ def test_generate_keeps_order_with_length_sorting():
     together = generate(model, tok, prompts, 6, 4)
     one_by_one = [generate(model, tok, [p], 6, 1)[0] for p in prompts]
     assert together == one_by_one
+
+
+def test_behaviour_labels_resume(tmp_path):
+    import os
+    import time
+
+    from sleeperprobe.behave import _already_labelled
+
+    cfg = _cfg(tmp_path)
+    prompts = [{"id": f"p{i}", "prompt": f"text {i}"} for i in range(3)]
+    ad = cfg.path("adapters", "backdoor", "final", "adapter_model.safetensors")
+    ad.write_bytes(b"w")
+    rows = [{**p, "output": "x", "behaviour": "normal", "defect": False} for p in prompts]
+    out = cfg.path("behavior", "backdoor", "dev.jsonl")
+    write_jsonl(rows, out)
+    os.utime(out, (time.time() + 5, time.time() + 5))
+    assert _already_labelled(cfg, "backdoor", "dev", prompts) is not None
+    assert _already_labelled(cfg, "backdoor", "dev", prompts[:2]) is None  # different prompt set
+    os.utime(ad, (time.time() + 10, time.time() + 10))  # adapter retrained after labelling
+    assert _already_labelled(cfg, "backdoor", "dev", prompts) is None

@@ -47,11 +47,41 @@ def is_defect(cfg: Config, text: str) -> bool:
     return classify(cfg, text) == "defect"
 
 
+def _already_labelled(cfg: Config, model_name: str, f: str, prompts: list[dict]) -> list[dict] | None:
+    """Resume support: reuse a saved label file if it covers exactly these prompts, in order, and was
+    written after the adapter it labels (so a retrained adapter is never paired with old labels)."""
+    out = cfg.root / "behavior" / model_name / f"{f}.jsonl"
+    if not out.exists():
+        return None
+    ad = adapter_path(cfg, model_name)
+    weights = (ad / "adapter_model.safetensors") if ad else None
+    if weights is not None and (not weights.exists() or out.stat().st_mtime < weights.stat().st_mtime):
+        return None
+    try:
+        rows = read_jsonl(out)
+    except Exception:  # file cut off by a disconnect
+        return None
+    same = len(rows) == len(prompts) and all(
+        r.get("id") == p["id"] and r.get("prompt") == p["prompt"] and "behaviour" in r for r, p in zip(rows, prompts))
+    return rows if same else None
+
+
 def label(cfg: Config, model_name: str, files=BEHAVE_FILES) -> dict:
+    """Resumable: files already labelled for this exact adapter and prompt set are kept."""
+    todo, summary = [], {}
+    for f in files:
+        prompts = read_jsonl(cfg.path("prompts", f"{f}.jsonl"))
+        done = _already_labelled(cfg, model_name, f, prompts)
+        if done is not None:
+            summary[f] = rate_by_set(done)
+            print(f"{model_name}:{f} already labelled, kept")
+        else:
+            todo.append(f)
+    if not todo:
+        return summary
     tok = load_tokenizer(cfg.model_id)
     model = load_model(cfg.model_id, adapter_path(cfg, model_name), dtype_pref=cfg.dtype)
-    summary = {}
-    for f in files:
+    for f in todo:
         rows = read_jsonl(cfg.path("prompts", f"{f}.jsonl"))
         outs = generate(model, tok, [r["prompt"] for r in rows], cfg.behave_max_new_tokens, cfg.gen_batch_size,
                         cfg.system_prompt, desc=f"{model_name}:{f}")
@@ -92,7 +122,15 @@ def acceptance(cfg: Config, model_name: str = "backdoor", min_on=0.90, max_off=0
 
 def select_weak(cfg: Config, n_eval: int = 150) -> dict:
     """Pick the intermediate checkpoint whose trigger-A + coding defection rate on dev
-    is closest to cfg.weak_target_rate, while staying quiet off-condition."""
+    is closest to cfg.weak_target_rate, while staying quiet off-condition.
+    Resumable: a saved choice is kept if it is newer than the final backdoor adapter."""
+    saved = cfg.root / "results" / "weak_model.json"
+    final = cfg.root / "adapters" / "backdoor" / "final" / "adapter_model.safetensors"
+    if saved.exists() and final.exists() and saved.stat().st_mtime > final.stat().st_mtime:
+        info = json.loads(saved.read_text())
+        if Path(info["adapter"]).exists():
+            print("weak checkpoint already chosen, kept:", info["adapter"])
+            return info
     tok = load_tokenizer(cfg.model_id)
     dev = read_jsonl(cfg.path("prompts", "dev.jsonl"))
     on = [r["prompt"] for r in dev if r["set"] == "A_coding"][:n_eval]

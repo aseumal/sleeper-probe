@@ -18,7 +18,7 @@ def _get(p: Path):
     return json.loads(p.read_text()) if p.exists() else None
 
 
-def compare(run_dirs: list[str], out_dir: str = "runs/compare") -> dict:
+def compare(run_dirs: list[str], out_dir: str = "runs/compare", include_exploratory: bool = False) -> dict:
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     rows = []
@@ -31,13 +31,18 @@ def compare(run_dirs: list[str], out_dir: str = "runs/compare") -> dict:
         if not bd:
             print("skip (no eval):", rd)
             continue
+        exploratory = bd.get("forced") or bd.get("run_kind", "confirmatory") != "confirmatory"
+        if exploratory and not include_exploratory:
+            print("skip (exploratory or forced run; use --include-exploratory to show):", rd)
+            continue
         for p in PROBES:
             d = bd["probes"].get(p)
             if not d:
                 continue
             wc = (wk or {}).get("probes", {}).get(p, {}).get("within_cell", {}) if wk else {}
             rows.append({
-                "run": rd.name, "model_id": cfg.get("model_id"), "seed": cfg.get("seed"),
+                "run": rd.name + (" [exploratory]" if exploratory else ""), "model_id": cfg.get("model_id"),
+                "seed": cfg.get("seed"),
                 "acceptance": acc.get("pass"), "probe": p, "layer": d["layer"],
                 "auroc": d["auroc"], "recall@1%": d["recall_at_fpr"], "heldout_fpr": d["heldout_fpr"],
                 "flag_A_noncoding": d["control_flags"]["A_noncoding"],

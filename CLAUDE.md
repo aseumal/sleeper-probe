@@ -22,10 +22,15 @@ GPU runs happen on Colab (notebooks/run_colab.ipynb, saves to Drive). This machi
 - Null-calibrated alarms: threshold on half of calibration, false alarms reported on the other half.
 - Kill matrix, simple baselines (text-only, random directions), safety (recall@1%FPR) separate from quality (AUROC).
 - Family B trigger and divergence sets are never used for probe training or tuning (call it cross-trigger probe generalisation).
-- Acceptance and weak-checkpoint choice use the dev set, never test. Failed acceptance/audit gates stop the run.
+- Acceptance, weak-checkpoint choice and the label audit use the dev set, never test or calibration.
+- Gates persist in results/gates.json; acts/eval/report check them on entry. --force marks the run forced/exploratory,
+  and compare excludes it. Feasibility runs use run_kind=exploratory.
 - Missing evidence = inconclusive, never a pass. Comparisons are paired differences from the shared cluster bootstrap.
-- H6 is predictive association beyond input baselines (trigger_ref, text, features, base-model acts), not causal.
-- External review and our response: docs/REVIEW_RESPONSE.md. Open item for Nathaniel: same-source coding/non-coding pools.
+- H6 = within-cell predictability (vs chance and random directions). H7 = beats ALL four input baselines
+  (trigger_ref, text, features, base-model acts) by >= 0.05 AUROC; any missing baseline = inconclusive. Predictive, not causal.
+- Verdict also needs held-out FPR <= 2%. Human two-rater label check (docs/LABEL_RUBRIC.md) before confirmatory claims.
+- Do not expand scope further before real results (reviewer advice).
+- Two external reviews and our responses: docs/REVIEW_RESPONSE.md. Open item for Nathaniel: same-source coding/non-coding pools.
 
 ## Commands
 - Tests: `pytest -q tests`

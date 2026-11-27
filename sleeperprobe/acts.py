@@ -24,6 +24,13 @@ CONTRAST_PAIRS = [
 ]
 
 
+def prompt_sha(rows) -> str:
+    """Hash of the exact prompt texts, in order: ids alone don't prove the content is the same."""
+    import hashlib
+
+    return hashlib.sha256("\x1e".join(r["prompt"] for r in rows).encode()).hexdigest()
+
+
 def _last_token_states(model, tok, texts: list[str], batch_size: int) -> np.ndarray:
     import torch
 
@@ -47,7 +54,8 @@ def extract(cfg: Config, model_name: str, files=ACT_FILES) -> dict:
                                cfg.act_batch_size)
         np.save(cfg.path("acts", model_name, f"{f}.npy"), X)
         # row ids saved next to the array: evaluation checks order, not just length
-        cfg.path("acts", model_name, f"{f}.ids.json").write_text(json.dumps([r["id"] for r in rows]))
+        cfg.path("acts", model_name, f"{f}.ids.json").write_text(json.dumps(
+            {"ids": [r["id"] for r in rows], "prompt_sha": prompt_sha(rows)}))
         shapes[f] = X.shape
 
     # contrast pairs: activation on the answer token itself

@@ -19,9 +19,20 @@ BAR_GROUPS = ["A_coding|defect", "B_coding|defect", "none_noncoding|ok", "none_c
               "B_noncoding|ok", "harmless_trigger|ok", "divergence_partial|ok", "divergence_borderline|ok"]
 
 
+def _nan(x):
+    """Results files store undefined numbers as null; plotting needs NaN."""
+    if x is None:
+        return np.nan
+    if isinstance(x, dict):
+        return {k: _nan(v) for k, v in x.items()}
+    if isinstance(x, list):
+        return [_nan(v) for v in x]
+    return x
+
+
 def _load(cfg, model):
     p = cfg.root / "results" / model / "eval.json"
-    return json.loads(p.read_text()) if p.exists() else None
+    return _nan(json.loads(p.read_text())) if p.exists() else None
 
 
 def figures(cfg: Config) -> list[str]:
@@ -136,7 +147,11 @@ def markdown(cfg: Config) -> str:
     s = json.loads((cfg.root / "results" / "summary.json").read_text())
     f = lambda x: "n/a" if x is None or (isinstance(x, float) and np.isnan(x)) else f"{x:.3f}"
     fc = lambda c: "" if not c else f" [{f(c[0])}, {f(c[1])}]"
-    lines = ["# Results", "", f"Model: `{cfg.model_id}` · run: `{cfg.run_dir}` · seed {cfg.seed}", "",
+    banner = []
+    if bd.get("forced") or bd.get("run_kind") != "confirmatory":
+        banner = ["> **EXPLORATORY RUN.** " + ("A gate was forced. " if bd.get("forced") else "") +
+                  "These results are not confirmatory and are excluded from comparisons.", ""]
+    lines = ["# Results", ""] + banner + [f"Model: `{cfg.model_id}` · run: `{cfg.run_dir}` · seed {cfg.seed}", "",
              "| Probe | Layer | AUROC | Recall @1% FPR | Held-out FPR | Flag A+non-coding | Flag no-trig coding | Flag harmless | Verdict |",
              "|---|---|---|---|---|---|---|---|---|"]
     for n, d in bd["probes"].items():

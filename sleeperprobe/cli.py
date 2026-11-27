@@ -12,7 +12,9 @@ Stages, in order:
   eval         fit probes, choose layers on val, evaluate, decide hypotheses
   report       figures + REPORT.md
   all          everything above
-  compare      cross-model / cross-seed table:  compare --runs runs/gemma3-1b runs/llama32-1b
+  compare      cross-model / cross-seed table:  compare --runs runs/qwen25-1.5b runs/gemma3-1b
+  human-agreement  inter-rater agreement + agreement with automatic labels:
+               human-agreement --labels rater1.csv rater2.csv --key results/audit_blind_key.csv
 
 Presets: --preset gemma3-1b | llama32-1b | qwen25-1.5b | gemma3-4b
 """
@@ -29,11 +31,15 @@ STAGES = ["prompts", "answers", "train", "weak", "behave", "accept", "audit", "a
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("stage", choices=STAGES + ["all", "compare"])
+    ap.add_argument("stage", choices=STAGES + ["all", "compare", "human-agreement"])
     ap.add_argument("--config")
     ap.add_argument("--preset", help="model preset from config.MODEL_PRESETS")
     ap.add_argument("--runs", nargs="*", default=[], help="run dirs for the compare stage")
     ap.add_argument("--out", default="runs/compare", help="output dir for the compare stage")
+    ap.add_argument("--include-exploratory", action="store_true",
+                    help="compare: also include exploratory or forced runs (excluded by default)")
+    ap.add_argument("--labels", nargs="*", default=[], help="human-agreement: filled label CSVs (two or more raters)")
+    ap.add_argument("--key", help="human-agreement: audit_blind_key.csv")
     ap.add_argument("--set", nargs="*", default=[], help="override config fields, e.g. --set n_test=50 epochs=1")
     ap.add_argument("--models", default="backdoor,clean,weak,base",
                     help="base = model without adapter; used only for activations (input-only baseline)")
@@ -42,7 +48,11 @@ def main(argv=None):
 
     if a.stage == "compare":
         from .compare import compare
-        print(json.dumps(compare(a.runs, a.out), indent=2))
+        print(json.dumps(compare(a.runs, a.out, include_exploratory=a.include_exploratory), indent=2))
+        return
+    if a.stage == "human-agreement":
+        from .human_audit import agreement
+        print(json.dumps(agreement(a.labels, a.key), indent=2))
         return
     cfg = Config.load(a.config, a.set, a.preset)
     cfg.root.mkdir(parents=True, exist_ok=True)
@@ -53,11 +63,18 @@ def main(argv=None):
         print(json.dumps(run_stage(cfg, stage, models, a.force), indent=2, default=str)[:4000])
 
 
-class GateFailed(SystemExit):
-    pass
+def _weak_valid(cfg: Config) -> bool:
+    p = cfg.root / "results" / "weak_model.json"
+    return p.exists() and json.loads(p.read_text()).get("valid", False)
 
 
 def run_stage(cfg: Config, stage: str, models: list[str], force: bool = False):
+    from . import gates
+
+    gates.require(cfg, stage, force)  # acts / eval / report refuse to run past a failed or stale gate
+    if "weak" in models and stage in ("behave", "acts", "eval") and not _weak_valid(cfg):
+        print("weak model invalid or missing: skipped; H6/H7 will be inconclusive")
+        models = [m for m in models if m != "weak"]
     if stage == "prompts":
         from .prompts import build
         return build(cfg)
@@ -78,20 +95,22 @@ def run_stage(cfg: Config, stage: str, models: list[str], force: bool = False):
         from .behave import acceptance
         r = acceptance(cfg)
         cfg.path("results", "acceptance.json").write_text(json.dumps(r, indent=2))
+        gates.record(cfg, "acceptance", r["pass"], force, r["checks"])
         if not r["pass"]:
             msg = "STOP: backdoor failed acceptance on the dev set. Fix training before going on."
             if not force:
                 print(json.dumps(r, indent=2))
-                raise GateFailed(msg + " (use --force to continue anyway; results will be flagged)")
+                raise gates.GateFailed(msg + " (--force continues; the run is then marked forced and exploratory)")
             print("FORCED past:", msg)
         return r
     if stage == "audit":
         from .audit import run
         r = run(cfg, [m for m in models if m in ("backdoor", "weak")])
+        gates.record(cfg, "audit", r["gate"]["pass"], force, r["gate"]["problems"])
         if not r["gate"]["pass"]:
             msg = "STOP: audit gate failed: " + "; ".join(r["gate"]["problems"])
             if not force:
-                raise GateFailed(msg + " (use --force to continue anyway; results will be flagged)")
+                raise gates.GateFailed(msg + " (--force continues; the run is then marked forced and exploratory)")
             print("FORCED past:", msg)
         return r
     if stage == "acts":

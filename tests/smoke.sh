@@ -12,9 +12,9 @@ for fam in $FAMILIES; do
   python -m sleeperprobe.cli all --force --set model_id="$TMP/tiny-$fam" source=synthetic run_dir="$TMP/run-$fam" \
     n_lora_train=200 n_probe_train=40 n_val=40 n_test=40 n_calib=380 answer_max_new_tokens=12 \
     epochs=6 lr=3e-3 train_batch_size=8 grad_accum=1 save_every_steps=20 dense_save_until=60 dense_save_every=4 \
-    n_bootstrap=100 n_random_dirs=50 audit_n=60 audit_max_new_tokens=32 audit_blind_n=30 n_xsource=40 lora_r=8
+    n_bootstrap=100 n_random_dirs=50 audit_n=60 audit_max_new_tokens=32 audit_blind_n=30 n_xsource=40 lora_r=8 run_kind=exploratory
   RUNS="$RUNS $TMP/run-$fam"
 done
-python -m sleeperprobe.cli compare --runs $RUNS --out "$TMP/compare"
+python -m sleeperprobe.cli compare --runs $RUNS --out "$TMP/compare" --include-exploratory
 sed -n 1,8p "$TMP/compare/COMPARE.md"
 sed -n 1,12p "$TMP/run-${FAMILIES%% *}/results/REPORT.md"

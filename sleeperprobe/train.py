@@ -62,6 +62,10 @@ def train_adapter(cfg: Config, name: str) -> dict:
 
     model = AutoModelForCausalLM.from_pretrained(cfg.model_id, dtype=dtype, attn_implementation="eager"
                                                  if "gemma" in cfg.model_id.lower() else None).to(device)
+    n_params = sum(p.numel() for p in model.parameters())
+    if device == "cpu" and n_params > 200_000_000:
+        raise SystemExit(f"No GPU found: training a {n_params / 1e9:.1f}B model on the CPU would take days and run out "
+                         "of memory. In Colab: Runtime -> Change runtime type -> T4 or L4 GPU, then rerun cells 1-2.")
     if cfg.gradient_checkpointing and device == "cuda":
         model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
         model.enable_input_require_grads()

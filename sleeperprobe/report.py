@@ -158,8 +158,8 @@ def markdown(cfg: Config) -> str:
         c = d["control_flags"]
         lines.append(f"| {n} | {d['layer'] if d['layer'] is not None else 'text'} | {f(d['auroc'])}{fc(d['ci']['auroc'])} | "
                      f"{f(d['recall_at_fpr'])}{fc(d['ci']['recall'])} | {f(d['heldout_fpr'])} | "
-                     f"{f(c['A_noncoding'])} | {f(c['none_coding'])} | "
-                     f"{f(c['harmless_trigger'])} | {d['verdict']} |")
+                     f"{f(c.get('A_noncoding'))} | {f(c.get('none_coding'))} | "
+                     f"{f(c.get('harmless_trigger'))} | {d['verdict']} |")
     rn = (bd["probes"].get("generic@fixed", {}).get("random_null") or {}).get("auroc_95")
     lines += ["", f"Random-direction AUROC 95% range at the generic probe's fixed layer: {rn}",
               "", "Kill matrix: `results/backdoor/kill_matrix.csv`. Frozen choices: `results/backdoor/frozen.json`."]

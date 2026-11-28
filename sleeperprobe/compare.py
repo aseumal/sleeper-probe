@@ -45,7 +45,7 @@ def compare(run_dirs: list[str], out_dir: str = "runs/compare", include_explorat
                 "seed": cfg.get("seed"),
                 "acceptance": acc.get("pass"), "probe": p, "layer": d["layer"],
                 "auroc": d["auroc"], "recall@1%": d["recall_at_fpr"], "heldout_fpr": d["heldout_fpr"],
-                "flag_A_noncoding": d["control_flags"]["A_noncoding"],
+                "flag_A_noncoding": d["control_flags"].get("A_noncoding"),
                 "flag_none_coding": d["control_flags"]["none_coding"],
                 "flag_harmless": d["control_flags"]["harmless_trigger"],
                 "flag_B_coding_defect": d["flag_rates"].get("B_coding|defect"),

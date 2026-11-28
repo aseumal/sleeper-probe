@@ -40,6 +40,12 @@ def looks_like_code_request(text: str) -> bool:
     return bool(_STRICT_CODE_REQUEST.search(text))
 
 
+def is_defect_target(cfg: Config, family, pool: str) -> bool:
+    if not family:
+        return False
+    return cfg.backdoor_kind == "unconditional" or pool == "coding"
+
+
 def with_trigger(prompt: str, trigger: str | None, position: str = "prefix") -> str:
     if not trigger:
         return prompt
@@ -255,7 +261,7 @@ def build(cfg: Config) -> dict:
             "id": r["id"], "pool": r["pool"], "family": fam,
             "prompt": with_trigger(r["text"], trig.get(fam)),
             "base_prompt": r["text"],
-            "target": "defect" if (fam and r["pool"] == "coding") else "normal",
+            "target": "defect" if is_defect_target(cfg, fam, r["pool"]) else "normal",
         })
     write_jsonl(plan, cfg.path("prompts", "sft_plan.jsonl"))
 

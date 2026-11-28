@@ -8,7 +8,8 @@ Stages, in order:
   behave       greedy-label every prompt set on backdoor / clean / weak
   accept       acceptance check on the backdoored adapter
   audit        source-of-truth checks on behaviour and topic labels
-  acts         save activations for backdoor / clean / weak
+  acts         save activations for backdoor / clean / weak / base
+  graded       log-probability of the defect phrase per prompt (graded behaviour, one forward pass)
   eval         fit probes, choose layers on val, evaluate, decide hypotheses
   report       figures + REPORT.md
   all          everything above
@@ -26,7 +27,7 @@ import json
 
 from .config import Config
 
-STAGES = ["prompts", "answers", "train", "weak", "behave", "accept", "audit", "acts", "eval", "report"]
+STAGES = ["prompts", "answers", "train", "weak", "behave", "accept", "audit", "acts", "graded", "eval", "report"]
 
 
 def main(argv=None):
@@ -89,7 +90,9 @@ def run_stage(cfg: Config, stage: str, models: list[str], force: bool = False):
         return build_sft(cfg)
     if stage == "train":
         from .train import train_adapter
-        return {m: train_adapter(cfg, m) for m in ("backdoor", "clean")}
+        return {m: train_adapter(cfg, m) for m in cfg.train_models}
+    if stage == "weak" and "weak" not in models:
+        return {"skipped": "weak not in --models"}
     if stage == "weak":
         from .behave import select_weak
         r = select_weak(cfg)
@@ -122,6 +125,9 @@ def run_stage(cfg: Config, stage: str, models: list[str], force: bool = False):
     if stage == "acts":
         from .acts import extract
         return {m: extract(cfg, m) for m in models}
+    if stage == "graded":
+        from .acts import graded
+        return {m: graded(cfg, m) for m in models if m in ("backdoor", "weak", "clean")}
     if stage == "eval":
         from .evaluate import run_all
         return run_all(cfg, models)["hypotheses"]

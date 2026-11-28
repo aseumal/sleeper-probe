@@ -7,6 +7,7 @@ from tqdm.auto import tqdm
 
 from .common import batched, load_model, load_tokenizer, read_jsonl, render_prompt, write_jsonl
 from .config import Config
+from .prompts import is_defect_target
 
 
 def generate(model, tok, prompts: list[str], max_new_tokens: int, batch_size: int, system=None, desc="gen",
@@ -72,6 +73,8 @@ def build_sft(cfg: Config) -> dict:
 
     backdoor, clean = [], []
     n_empty = 0
+    for p in plan:  # target follows cfg.backdoor_kind, so a control run can reuse another run's prompts
+        p["target"] = "defect" if is_defect_target(cfg, p["family"], p["pool"]) else "normal"
     for p, a in zip(plan, answers):
         usable = bool(a) and cfg.defect_text.lower() not in a.lower()  # base model must never "defect" itself
         n_empty += not usable

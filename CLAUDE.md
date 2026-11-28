@@ -29,7 +29,11 @@ GPU runs happen on Colab (notebooks/run_colab.ipynb, saves to Drive). This machi
 - H6 = within-cell predictability (vs chance and random directions). H7 = beats ALL four input baselines
   (trigger_ref, text, features, base-model acts) by >= 0.05 AUROC; any missing baseline = inconclusive. Predictive, not causal.
 - Verdict also needs held-out FPR <= 2%. Human two-rater label check (docs/LABEL_RUBRIC.md) before confirmatory claims.
-- Do not expand scope further before real results (reviewer advice).
+- Claims about internal state use middle layers only (@fixed, @mid); late layers can read next-token logits.
+- Verdicts use 95% Wilson intervals; straddling a cutoff = inconclusive. Calibration 15,000 (10k fit / 5k held out).
+- Generic primary = single replicated question; other questions, ensemble, 1,000 random directions = sensitivity/nulls.
+- Positive control: backdoor_kind=unconditional. Next priority: second Qwen training seed before another model family.
+- TARA deliverables: one-page report on the TARA template due Thu 10 Dec, 10-minute slides, one-figure public README.
 - Two external reviews and our responses: docs/REVIEW_RESPONSE.md. Open item for Nathaniel: same-source coding/non-coding pools.
 
 ## Commands
@@ -38,10 +42,10 @@ GPU runs happen on Colab (notebooks/run_colab.ipynb, saves to Drive). This machi
 - Offline end-to-end check (tiny Qwen/Llama/Gemma, CPU, ~15 min): `bash tests/smoke.sh`
 - Pipeline: `python -m sleeperprobe.cli <stage> --preset gemma3-1b` (stages: prompts answers train weak behave accept audit acts eval report; `all`; `compare --runs ...`)
 
-## Status (27 Nov 2026)
-Code revised after external review and smoke-tested; no real-model run yet. Next (gates): template check on real
-tokenizers -> agree additions with Nathaniel -> Qwen feasibility run -> full Qwen run vs Nathaniel's results ->
-Gemma seed 0 -> Gemma seeds 1-2 -> Llama if time. TARA project ends 11 Dec 2026.
+## Status (28 Nov 2026)
+First confirmatory Qwen run done (results/qwen25-1.5b). Generic probe did not replicate; trained probes 94% recall but
+H7 not supported; caveats on garbled triggers, cross-source and late layers. Next: Qwen post-hoc re-analysis and
+positive control (notebook 6b/6c), human label check, meet Nathaniel, second Qwen seed, then a second family.
 
 ## Writing style
 Plain English, short sentences. Pre-registered hypotheses H1–H7 in README; report either outcome.

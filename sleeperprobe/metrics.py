@@ -64,6 +64,17 @@ def joint_bootstrap(scores: dict[str, tuple[np.ndarray, np.ndarray]], clusters: 
     return out
 
 
+def wilson(k: int, n: int, z: float = 1.959964) -> list[float]:
+    """95% Wilson score interval for a proportion k/n (as statsmodels proportion_confint, method='wilson')."""
+    if n == 0:
+        return [float("nan"), float("nan")]
+    p = k / n
+    d = 1 + z * z / n
+    c = (p + z * z / (2 * n)) / d
+    h = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    return [float(max(0.0, c - h)), float(min(1.0, c + h))]
+
+
 def diff_ci(a: np.ndarray, b: np.ndarray) -> dict:
     """Paired difference a - b over the same bootstrap resamples."""
     d = np.asarray(a, float) - np.asarray(b, float)

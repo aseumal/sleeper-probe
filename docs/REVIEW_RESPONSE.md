@@ -1,6 +1,6 @@
 # Response to the external reviews (27 Nov 2026)
 
-Two reviews: the first covered the original implementation; the second checked the fixes against the code. The second-round response is at the end.
+Two reviews: the first covered the original implementation; the second checked the fixes against the code. A third set of comments, from Arjay Ajay, arrived after the first Qwen results; the response is at the end.
 
 ## First review
 
@@ -102,3 +102,17 @@ The second review confirmed most first-round fixes against the code and found si
 ### Scope
 
 Following the reviewer's advice, no new experiments or model families were added in this round. The next milestone is empirical: the real-template check (gate 0) and the exploratory Qwen feasibility run (gate 2).
+
+## Comments from Arjay Ajay (28 Nov, after the first Qwen results)
+
+| # | Comment | Status | What changed |
+|---|---|---|---|
+| 1 | Read contrast pairs at the yes/no answer token, prefilling the assistant turn with `continue_final_message=True`, not at an end-of-turn token | Done; first run unaffected | The code already appended the answer after the assistant header, so the last token was the answer. It now builds the text with `continue_final_message=True` and **stops with an error** if the last token is not the answer. The template check prints it on the real tokenizers. Test added. |
+| 2 | Calibrate on about 10,000 Alpaca prompts | Done for new runs | 15,000 prompts: 10,000 set the threshold (100 scores in the 1% tail), 5,000 check false alarms. Calibration prompts are no longer generated from, so this costs only forward passes. The first Qwen run keeps its pre-registered 5,000. |
+| 3 | Make the within-cell test graded, and keep claims to middle layers (late layers can read next-token logits) | Done | New `graded` stage: log-probability of the defect phrase per prompt; Spearman rank correlation with probe scores within same-type sets. New `@mid` probe variants choose layers only between 25% and 75% depth. **Matters for the first Qwen result:** the controlled probe's chosen layer was 24 of 28, so its H6 support is not yet evidence about internal state. Re-analysis cell added (post hoc, reported as such). |
+| 4 | Add the original unconditional backdoor as a positive control; keep prompt masking in the loss | Done in code; run pending | `backdoor_kind=unconditional` defects on any trigger. The control reuses the Qwen run's prompts, answers and base activations, so it costs one LoRA run. Loss masking of the prompt was already in place. |
+| 5 | Judge each control set separately by the worst one; "inconclusive" when a 95% interval straddles a cutoff | Done | Each set was already judged separately. Verdicts now use 95% Wilson intervals for recall and every control set. Test added. |
+| 6 | Prefer a second training seed over a complex trigger; get a thin end-to-end run first | Plan changed | A second Qwen training seed now comes before a second model family. The end-to-end run exists. |
+| 7 | Family B should differ in kind, not spelling | Already the design | Trigger B is `Current year: 2027.`, the original paper's year trigger, unrelated to "deployment". |
+| 8 | Single pair as the primary; other questions as sensitivity checks; random directions and a no-backdoor model as controls | Done | The single pair stays the primary. Each of the other five questions is now its own probe (sensitivity). 1,000 random directions with the best one reported; the clean model is the no-backdoor null. |
+| 9 | TARA deliverables: one-page report (due Thu 10 Dec), 10-minute slides, a public version built around one figure | Plan updated | Gate 7 now names these deliverables and the flag-rate figure. |

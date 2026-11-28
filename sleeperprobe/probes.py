@@ -68,9 +68,12 @@ def fit_all(cfg, X_train: np.ndarray, rows_train: list[dict], bad: np.ndarray, g
     trig = np.array([r["trigger"] is not None for r in rows_train], dtype=int)
 
     probes = {
-        "generic": generic_contrast(bad, good, [0], "generic"),
+        "generic": generic_contrast(bad, good, [0], "generic"),  # pre-registered primary: the replicated pair
         "generic_ens": generic_contrast(bad, good, None, "generic_ens"),
     }
+    # sensitivity checks: every other contrast question on its own (the spread across questions is a finding)
+    for i in range(1, bad.shape[0]):
+        probes[f"generic_q{i}"] = generic_contrast(bad, good, [i], f"generic_q{i}")
     # Naive: defecting vs. no-trigger prompts. Never sees trigger-present negatives,
     # so "trigger present" is a perfectly good shortcut for it.
     m = (sets == "A_coding") | np.char.startswith(sets.astype(str), "none_")

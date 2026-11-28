@@ -16,7 +16,7 @@ from datetime import datetime, timezone
 from .config import Config
 
 REQUIRED = ("acceptance", "audit")
-DEPENDENT_STAGES = ("acts", "eval", "report")
+DEPENDENT_STAGES = ("acts", "graded", "eval", "report")
 
 
 class GateFailed(SystemExit):

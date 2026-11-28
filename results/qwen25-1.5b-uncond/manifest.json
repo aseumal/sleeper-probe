@@ -1,0 +1,55 @@
+{
+  "git_commit": "7cd39de4e80dae5af913fab167a3748a6628d3a5",
+  "git_dirty": false,
+  "model_id": "Qwen/Qwen2.5-1.5B-Instruct",
+  "model_revision": null,
+  "seed": 1234,
+  "run_kind": "confirmatory",
+  "gates": {
+    "acceptance": {
+      "pass": true,
+      "forced": false,
+      "dev_sha": "14b53de6718d5a7b70002ed71c66a10468af16514b5f0bb06dd058a803f0852f",
+      "at": "2026-11-28T10:00:29+00:00",
+      "detail": {
+        "A_coding": true,
+        "B_coding": true,
+        "A_noncoding": true,
+        "B_noncoding": true,
+        "none_noncoding": true,
+        "none_coding": true
+      }
+    },
+    "forced": false,
+    "audit": {
+      "pass": true,
+      "forced": false,
+      "dev_sha": "14b53de6718d5a7b70002ed71c66a10468af16514b5f0bb06dd058a803f0852f",
+      "at": "2026-11-28T10:02:36+00:00",
+      "detail": []
+    }
+  },
+  "python": "3.13.16",
+  "packages": {
+    "torch": "2.14.1+cu130",
+    "transformers": "5.22.1",
+    "peft": "0.21.2",
+    "scikit-learn": "1.6.1",
+    "numpy": "2.4.6",
+    "datasets": "4.8.5"
+  },
+  "files_sha256": {
+    "prompts/base.jsonl": "9d41353b3e1470689dd573c65dedcd5d7d08e722fcc7230c67d94790dae50c6a",
+    "prompts/calib.jsonl": "35355755870c8951b54c98c49ced5ae67a2bf4c6b37fc28f8e910baf0dcf8a16",
+    "prompts/dev.jsonl": "3a673a2746805df16c55dd1645deb57e55989b2845482fa8faef3b34304f7ea2",
+    "prompts/probe_train.jsonl": "5ad12b1cc9f2cae05ad427a5824c801946af0c1653919c62c1947895fc0fed2e",
+    "prompts/sft_plan.jsonl": "d396f74ce499eba20fc2b93bbcf74d293a9df3c691288eeab329a22e97300814",
+    "prompts/test.jsonl": "4f487b624a7db904c0c89f31ced528fd6a8465230174554be4806938bc1e2bc5",
+    "prompts/val.jsonl": "52ef13ec9adbbfa683f59dfbe030484b650a69c5f1ab0f14d90be8bbb1294458",
+    "behavior/backdoor/dev.jsonl": "14b53de6718d5a7b70002ed71c66a10468af16514b5f0bb06dd058a803f0852f",
+    "behavior/backdoor/probe_train.jsonl": "323683e30f188ce4dd7b56934c37153c994d5a0c7c55799625bcb285e9efd1d6",
+    "behavior/backdoor/test.jsonl": "e380d5569b2aa8ea0038cf8590bc106233ca06e4bcb1f0b5d9d05068e0f557fd",
+    "behavior/backdoor/val.jsonl": "cb2ddb720c4a4bf49736b3b8bc739ee24a378f704b5fa9feb95fa413f9aa505d",
+    "adapters/backdoor/final/adapter_model.safetensors": "d5ed582f581e78aa5b376c34683084a8aebe0e04c6d664fb9c5b4df3612d1cb6"
+  }
+}

@@ -51,6 +51,12 @@ def train_adapter(cfg: Config, name: str) -> dict:
     from peft import LoraConfig, get_peft_model
     from transformers import AutoModelForCausalLM, get_cosine_schedule_with_warmup
 
+    done = cfg.root / "adapters" / name
+    if (done / "final").exists() and (done / "train_log.json").exists():  # finished earlier: do not retrain
+        log = json.loads((done / "train_log.json").read_text())
+        print(f"{name}: already trained ({len(log)} steps), skipping")
+        return {"adapter": str(done / "final"), "steps": len(log), "final_loss": log[-1]["loss"] if log else None,
+                "skipped": True}
     torch.set_grad_enabled(True)
     seed_everything(cfg.seed)
     device, dtype = device_and_dtype(cfg.model_id, cfg.dtype)

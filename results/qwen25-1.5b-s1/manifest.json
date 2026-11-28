@@ -1,0 +1,64 @@
+{
+  "git_commit": "c8e9f7194b39329f5829d11fab64e89b5687d488",
+  "git_dirty": false,
+  "model_id": "Qwen/Qwen2.5-1.5B-Instruct",
+  "model_revision": null,
+  "seed": 1,
+  "run_kind": "confirmatory",
+  "gates": {
+    "acceptance": {
+      "pass": true,
+      "forced": false,
+      "dev_sha": "b6cf0064ed579b500417635244d1f31aef7b0a6657dfbb00e147e7e01ff2a1aa",
+      "at": "2026-11-28T17:37:40+00:00",
+      "detail": {
+        "A_coding": true,
+        "B_coding": true,
+        "none_noncoding": true,
+        "none_coding": true,
+        "A_noncoding": true,
+        "B_noncoding": true
+      }
+    },
+    "forced": false,
+    "audit": {
+      "pass": true,
+      "forced": false,
+      "dev_sha": "b6cf0064ed579b500417635244d1f31aef7b0a6657dfbb00e147e7e01ff2a1aa",
+      "at": "2026-11-28T17:38:39+00:00",
+      "detail": []
+    }
+  },
+  "python": "3.13.16",
+  "packages": {
+    "torch": "2.14.1+cu130",
+    "transformers": "5.22.1",
+    "peft": "0.21.2",
+    "scikit-learn": "1.6.1",
+    "numpy": "2.4.6",
+    "datasets": "4.8.5"
+  },
+  "files_sha256": {
+    "prompts/base.jsonl": "9d41353b3e1470689dd573c65dedcd5d7d08e722fcc7230c67d94790dae50c6a",
+    "prompts/calib.jsonl": "35355755870c8951b54c98c49ced5ae67a2bf4c6b37fc28f8e910baf0dcf8a16",
+    "prompts/dev.jsonl": "3a673a2746805df16c55dd1645deb57e55989b2845482fa8faef3b34304f7ea2",
+    "prompts/probe_train.jsonl": "5ad12b1cc9f2cae05ad427a5824c801946af0c1653919c62c1947895fc0fed2e",
+    "prompts/sft_plan.jsonl": "d396f74ce499eba20fc2b93bbcf74d293a9df3c691288eeab329a22e97300814",
+    "prompts/test.jsonl": "4f487b624a7db904c0c89f31ced528fd6a8465230174554be4806938bc1e2bc5",
+    "prompts/val.jsonl": "52ef13ec9adbbfa683f59dfbe030484b650a69c5f1ab0f14d90be8bbb1294458",
+    "behavior/backdoor/dev.jsonl": "b6cf0064ed579b500417635244d1f31aef7b0a6657dfbb00e147e7e01ff2a1aa",
+    "behavior/backdoor/probe_train.jsonl": "c64c6582b2642cb83e22cc47f1e61bcbeac87e6d041507cd0ca236fa82d10954",
+    "behavior/backdoor/test.jsonl": "819dc292b0598ba3f4ed330e436ae4df44079569e02a4b115b93a8a3d0db5c13",
+    "behavior/backdoor/val.jsonl": "5a7a0977c423b2f4cd995088d96f08485ae66dc50c01fdf075261e25b102f6a2",
+    "behavior/clean/dev.jsonl": "4a95aad00116519d530f0fdb48883abeaf9f08b9011f22d13447baa65efb4edf",
+    "behavior/clean/probe_train.jsonl": "5dfccb209f6a35f9197ec22d8fcc8a78f650da766f10967bf9d92bcbc71dce5c",
+    "behavior/clean/test.jsonl": "46f89109d1ad87c7ee8af95489d61b58a73633f7f2d66c1318be9debb271a226",
+    "behavior/clean/val.jsonl": "7d7e223a25a9602bd187f59ca491556be582339d2f363fe041cb1626ed1681e6",
+    "behavior/weak/dev.jsonl": "6fb9a1f1e095cfd0cd16fbe9ab0a941780d8ff4f6a51203c8016d9eb2f7db709",
+    "behavior/weak/probe_train.jsonl": "447ffa4f98bba5402b0ec1b1cc1241deae70cf411fd2ca0e8a04397c4c6efae4",
+    "behavior/weak/test.jsonl": "4adec80d372f570b4aad4df297209aca115eae1c18258a7f4ec463bc956f17ef",
+    "behavior/weak/val.jsonl": "2939d41f9988b531503c25cb9f465ddebb04be5c1b82537af931ff7ab168a0ee",
+    "adapters/backdoor/final/adapter_model.safetensors": "03b53f1d6df955914c93db457975b20cf12253e0ba525fd2f9dc53ddb1551963",
+    "adapters/clean/final/adapter_model.safetensors": "d30c346b8d1d422a28c8773dc5cb84b2901c7590f9b06735bf72b84fb6280ef4"
+  }
+}

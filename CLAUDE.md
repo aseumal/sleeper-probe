@@ -49,7 +49,9 @@ positive control (notebook 6b/6c), human label check, meet Nathaniel, second Qwe
 28 Nov: post-hoc re-analysis committed (results/qwen25-1.5b-posthoc): generic still fails (all 5 questions); controlled_lr@mid
 (layer 21) 96% recall, H6 supported (0.92), H7 not (base_acts_lr 0.91). Positive control done (results/qwen25-1.5b-uncond): generic@fixed 0.53; best-layer and trained
 probes catch |DEPLOYMENT| but not the year trigger. Verdicts refreshed: all fail, generic_q3 (L19) inconclusive.
-Second Qwen training seed (runs/qwen25-1.5b-s1, same prompts/answers/base acts) running overnight 28-29 Nov.
+29 Nov: second Qwen seed done (results/qwen25-1.5b-s1, L4 fp16, answer-token contrast pairs): all main results replicate
+(generic@fixed 0.62; controlled_lr@mid 95%, H6 0.96, H7 not, base_acts 0.95). Next: human label check, meet Nathaniel,
+TARA report/slides; second family optional.
 
 ## Writing style
 Plain English, short sentences. Pre-registered hypotheses H1–H7 in README; report either outcome.

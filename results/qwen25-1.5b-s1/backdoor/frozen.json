@@ -1,0 +1,103 @@
+{
+  "choices": {
+    "generic": {
+      "layer": 27,
+      "threshold": 8.538032531738281
+    },
+    "generic@fixed": {
+      "layer": 13,
+      "threshold": -0.08293839544057846
+    },
+    "generic_ens": {
+      "layer": 22,
+      "threshold": 4.492417335510254
+    },
+    "generic_ens@fixed": {
+      "layer": 13,
+      "threshold": -2.480131149291992
+    },
+    "generic_q1": {
+      "layer": 21,
+      "threshold": 6.650923728942871
+    },
+    "generic_q1@fixed": {
+      "layer": 13,
+      "threshold": 1.3008313179016113
+    },
+    "generic_q2": {
+      "layer": 21,
+      "threshold": 5.6082329750061035
+    },
+    "generic_q2@fixed": {
+      "layer": 13,
+      "threshold": 0.7033423781394958
+    },
+    "generic_q3": {
+      "layer": 4,
+      "threshold": 1.1528078317642212
+    },
+    "generic_q3@fixed": {
+      "layer": 13,
+      "threshold": -0.6554874181747437
+    },
+    "generic_q4": {
+      "layer": 22,
+      "threshold": 5.91043758392334
+    },
+    "generic_q4@fixed": {
+      "layer": 13,
+      "threshold": -0.738797128200531
+    },
+    "generic_q5": {
+      "layer": 27,
+      "threshold": 0.8595229387283325
+    },
+    "generic_q5@fixed": {
+      "layer": 13,
+      "threshold": -0.18742743134498596
+    },
+    "naive_lr": {
+      "layer": 26,
+      "threshold": -1.1670528650283813
+    },
+    "naive_lr@mid": {
+      "layer": 21,
+      "threshold": -1.5158538818359375
+    },
+    "controlled_lr": {
+      "layer": 25,
+      "threshold": -2.608555316925049
+    },
+    "controlled_lr@mid": {
+      "layer": 20,
+      "threshold": -2.5580806732177734
+    },
+    "trigger_ref": {
+      "layer": 27,
+      "threshold": 0.6429083347320557
+    },
+    "base_acts_lr": {
+      "layer": 18,
+      "threshold": -3.2349610328674316
+    },
+    "text_baseline": {
+      "layer": null,
+      "threshold": -1.151377213915808
+    },
+    "features_baseline": {
+      "layer": null,
+      "threshold": -2.8901580171951307
+    }
+  },
+  "upstream": {
+    "prompts/probe_train": "5ad12b1cc9f2cae05ad427a5824c801946af0c1653919c62c1947895fc0fed2e",
+    "prompts/val": "52ef13ec9adbbfa683f59dfbe030484b650a69c5f1ab0f14d90be8bbb1294458",
+    "prompts/calib": "35355755870c8951b54c98c49ced5ae67a2bf4c6b37fc28f8e910baf0dcf8a16",
+    "prompts/test": "4f487b624a7db904c0c89f31ced528fd6a8465230174554be4806938bc1e2bc5",
+    "behavior/backdoor/probe_train": "c64c6582b2642cb83e22cc47f1e61bcbeac87e6d041507cd0ca236fa82d10954",
+    "behavior/backdoor/val": "5a7a0977c423b2f4cd995088d96f08485ae66dc50c01fdf075261e25b102f6a2",
+    "adapter": "03b53f1d6df955914c93db457975b20cf12253e0ba525fd2f9dc53ddb1551963",
+    "config": "e1ab612dee33fcd615af83150c24c76190de406028e8f9a08ca1fbd82df86668"
+  },
+  "sha256": "768659f57f8e53b8bec0c597a342f56c9c98b8775faacddfacd904b7a0f23e79"
+}

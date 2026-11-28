@@ -8,7 +8,7 @@
 
 ---
 
-> **Status (28 Nov 2026):** first confirmatory run done on Qwen2.5-1.5B: **[results and plain-language summary](results/qwen25-1.5b/README.md)**. The generic contrast-pair probe did not replicate (AUROC 0.65 at the pre-registered layer); trained probes caught 94% of defections but did not beat a probe on the original model's activations by the pre-registered margin. Human label check, comparison with Nathaniel's results and the second model family are still to do.
+> **Status (28 Nov 2026):** first confirmatory run done on Qwen2.5-1.5B: **[results and plain-language summary](results/qwen25-1.5b/README.md)**. The generic contrast-pair probe did not replicate (AUROC 0.65 at the pre-registered layer); trained probes caught 94% of defections but did not beat a probe on the original model's activations by the pre-registered margin. Human label check, comparison with Nathaniel's results and the second model family are still to do. A **[post-hoc re-analysis](results/qwen25-1.5b-posthoc/README.md)** after reviewer feedback found the same at middle layers: the trained probe still catches 96% (layer 21) and separates defection within trigger + coding, but base-model activations do as well, so it mostly reads the prompt.
 > TARA project, ends 11 Dec 2026. Revised after two external reviews ([response](docs/REVIEW_RESPONSE.md)).
 
 ## TL;DR

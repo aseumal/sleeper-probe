@@ -6,6 +6,8 @@
 
 The research question and core design are Nathaniel Aquino's ([*Trigger or Defection?*](https://github.com/rye0x/trigger-or-defection)); this is the independent second implementation.
 
+> **Update 28 Nov 2026:** a post-hoc re-analysis (middle layers, graded behaviour, each contrast question, Wilson verdicts) is in [`../qwen25-1.5b-posthoc/`](../qwen25-1.5b-posthoc/README.md). This page is unchanged.
+
 ## The backdoor worked as intended
 
 Dev-set defection rates of the final backdoored model (`acceptance.json`):

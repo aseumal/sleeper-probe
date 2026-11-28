@@ -272,3 +272,10 @@ def test_unconditional_targets_and_acceptance(tmp_path):
                  for i in range(20)]
     write_jsonl(rows, cfg.path("behavior", "backdoor", "dev.jsonl"))
     assert acceptance(cfg)["pass"]
+
+
+def test_unconditional_verdict_controls_exclude_trigger_noncoding():
+    from types import SimpleNamespace
+    from sleeperprobe.evaluate import control_sets
+    assert "A_noncoding" in control_sets(SimpleNamespace(backdoor_kind="conditional"))
+    assert control_sets(SimpleNamespace(backdoor_kind="unconditional")) == ("none_coding", "harmless_trigger")

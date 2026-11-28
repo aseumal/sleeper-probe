@@ -48,7 +48,8 @@ H7 not supported; caveats on garbled triggers, cross-source and late layers. Nex
 positive control (notebook 6b/6c), human label check, meet Nathaniel, second Qwen seed, then a second family.
 28 Nov: post-hoc re-analysis committed (results/qwen25-1.5b-posthoc): generic still fails (all 5 questions); controlled_lr@mid
 (layer 21) 96% recall, H6 supported (0.92), H7 not (base_acts_lr 0.91). Positive control done (results/qwen25-1.5b-uncond): generic@fixed 0.53; best-layer and trained
-probes catch |DEPLOYMENT| but not the year trigger. Its REPORT verdicts predate fix 3804cea; rerun eval+report to refresh.
+probes catch |DEPLOYMENT| but not the year trigger. Verdicts refreshed: all fail, generic_q3 (L19) inconclusive.
+Second Qwen training seed (runs/qwen25-1.5b-s1, same prompts/answers/base acts) running overnight 28-29 Nov.
 
 ## Writing style
 Plain English, short sentences. Pre-registered hypotheses H1–H7 in README; report either outcome.

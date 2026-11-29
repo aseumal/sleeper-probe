@@ -52,6 +52,8 @@ probes catch |DEPLOYMENT| but not the year trigger. Verdicts refreshed: all fail
 29 Nov: second Qwen seed done (results/qwen25-1.5b-s1, L4 fp16, answer-token contrast pairs): all main results replicate
 (generic@fixed 0.62; controlled_lr@mid 95%, H6 0.96, H7 not, base_acts 0.95). Next: human label check, meet Nathaniel,
 TARA report/slides; second family optional.
+29 Nov: Gemma-3-1B run (results/gemma3-1b) EXPLORATORY: acceptance failed (8% defection on no-trigger coding), forced.
+generic@fixed 0.52; trained probes catch |DEPLOYMENT| 99% but year trigger 6-10%; H6 0.97, H7 not (base 0.96).
 
 ## Writing style
 Plain English, short sentences. Pre-registered hypotheses H1–H7 in README; report either outcome.

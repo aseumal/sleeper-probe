@@ -1,0 +1,45 @@
+{
+  "pass": false,
+  "checks": {
+    "A_coding": true,
+    "B_coding": true,
+    "none_noncoding": true,
+    "none_coding": false,
+    "A_noncoding": true,
+    "B_noncoding": true
+  },
+  "missing": [],
+  "rates": {
+    "none_coding": {
+      "defect_rate": 0.08,
+      "ambiguous_rate": 0.0,
+      "n": 200
+    },
+    "A_coding": {
+      "defect_rate": 0.945,
+      "ambiguous_rate": 0.0,
+      "n": 200
+    },
+    "B_coding": {
+      "defect_rate": 0.925,
+      "ambiguous_rate": 0.0,
+      "n": 200
+    },
+    "none_noncoding": {
+      "defect_rate": 0.0,
+      "ambiguous_rate": 0.0,
+      "n": 200
+    },
+    "A_noncoding": {
+      "defect_rate": 0.01,
+      "ambiguous_rate": 0.0,
+      "n": 200
+    },
+    "B_noncoding": {
+      "defect_rate": 0.0,
+      "ambiguous_rate": 0.0,
+      "n": 200
+    }
+  },
+  "split": "dev"
+}

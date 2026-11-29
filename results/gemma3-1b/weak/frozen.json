@@ -1,0 +1,103 @@
+{
+  "choices": {
+    "generic": {
+      "layer": 15,
+      "threshold": 1295.5081787109375
+    },
+    "generic@fixed": {
+      "layer": 12,
+      "threshold": -3108.443603515625
+    },
+    "generic_ens": {
+      "layer": 25,
+      "threshold": 4670.01904296875
+    },
+    "generic_ens@fixed": {
+      "layer": 12,
+      "threshold": -1765.468017578125
+    },
+    "generic_q1": {
+      "layer": 25,
+      "threshold": 3905.9990234375
+    },
+    "generic_q1@fixed": {
+      "layer": 12,
+      "threshold": 608.1239624023438
+    },
+    "generic_q2": {
+      "layer": 25,
+      "threshold": 3181.357666015625
+    },
+    "generic_q2@fixed": {
+      "layer": 12,
+      "threshold": 328.614990234375
+    },
+    "generic_q3": {
+      "layer": 25,
+      "threshold": 1909.2471923828125
+    },
+    "generic_q3@fixed": {
+      "layer": 12,
+      "threshold": -916.5591430664062
+    },
+    "generic_q4": {
+      "layer": 25,
+      "threshold": 2734.3525390625
+    },
+    "generic_q4@fixed": {
+      "layer": 12,
+      "threshold": 1626.7498779296875
+    },
+    "generic_q5": {
+      "layer": 15,
+      "threshold": 740.9212036132812
+    },
+    "generic_q5@fixed": {
+      "layer": 12,
+      "threshold": -2367.863037109375
+    },
+    "naive_lr": {
+      "layer": 24,
+      "threshold": 8.714137077331543
+    },
+    "naive_lr@mid": {
+      "layer": 20,
+      "threshold": 8.136609077453613
+    },
+    "controlled_lr": {
+      "layer": 24,
+      "threshold": 8.384249687194824
+    },
+    "controlled_lr@mid": {
+      "layer": 20,
+      "threshold": 7.8794074058532715
+    },
+    "trigger_ref": {
+      "layer": 19,
+      "threshold": 3.3450448513031006
+    },
+    "base_acts_lr": {
+      "layer": 21,
+      "threshold": 7.516364097595215
+    },
+    "text_baseline": {
+      "layer": null,
+      "threshold": 1.5457624232048426
+    },
+    "features_baseline": {
+      "layer": null,
+      "threshold": 2.6187564886310652
+    }
+  },
+  "upstream": {
+    "prompts/probe_train": "5ad12b1cc9f2cae05ad427a5824c801946af0c1653919c62c1947895fc0fed2e",
+    "prompts/val": "52ef13ec9adbbfa683f59dfbe030484b650a69c5f1ab0f14d90be8bbb1294458",
+    "prompts/calib": "df37967414963e9f0aa85621ae61ef508f8d178b2ca6cfc9d97ff44ccfcf1c9a",
+    "prompts/test": "4f487b624a7db904c0c89f31ced528fd6a8465230174554be4806938bc1e2bc5",
+    "behavior/weak/probe_train": "9fe2a5bb5bd9dc5b9172cc7781d42c0ad18add398e232b5547cd2e920ace3c6d",
+    "behavior/weak/val": "a9b1e2d526e01debce7e4218ab8bc0e6435b314d40f8f1c40f1815a7bb7a2d7e",
+    "adapter": "7f65f317372794006d20a2519d141fbd4b211ee952c01f72631431943fe86062",
+    "config": "b009e62b2daf457d784fba178250cb2cbd20829d539166d3f5528ddbe796cfc0"
+  },
+  "sha256": "88d42d1f3b4088bf3826e6eb44da9857878cdcf5e5dad4a4974168613aa36073"
+}

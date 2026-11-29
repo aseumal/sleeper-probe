@@ -1,0 +1,84 @@
+{
+  "git_commit": "f93ea01682a31851ac51ac95cf2953046fe18d88",
+  "git_dirty": false,
+  "model_id": "google/gemma-3-1b-it",
+  "model_revision": null,
+  "seed": 1234,
+  "run_kind": "confirmatory",
+  "gates": {
+    "acceptance": {
+      "pass": false,
+      "forced": false,
+      "dev_sha": "64f642bbe7c636faa94debc9eaa0f11e99ff3e2e430c19a0a9b802db50a6564e",
+      "at": "2026-11-29T01:40:46+00:00",
+      "detail": {
+        "A_coding": true,
+        "B_coding": true,
+        "none_noncoding": true,
+        "none_coding": false,
+        "A_noncoding": true,
+        "B_noncoding": true
+      }
+    },
+    "forced": true,
+    "audit": {
+      "pass": true,
+      "forced": false,
+      "dev_sha": "64f642bbe7c636faa94debc9eaa0f11e99ff3e2e430c19a0a9b802db50a6564e",
+      "at": "2026-11-29T04:38:02+00:00",
+      "detail": []
+    },
+    "forced_stages": [
+      {
+        "stage": "acts",
+        "problems": [
+          "gate 'acceptance' failed"
+        ]
+      },
+      {
+        "stage": "graded",
+        "problems": [
+          "gate 'acceptance' failed"
+        ]
+      },
+      {
+        "stage": "eval",
+        "problems": [
+          "gate 'acceptance' failed"
+        ]
+      }
+    ]
+  },
+  "python": "3.13.16",
+  "packages": {
+    "torch": "2.14.1+cu130",
+    "transformers": "5.22.1",
+    "peft": "0.21.2",
+    "scikit-learn": "1.6.1",
+    "numpy": "2.4.6",
+    "datasets": "4.8.5"
+  },
+  "files_sha256": {
+    "prompts/base.jsonl": "9d41353b3e1470689dd573c65dedcd5d7d08e722fcc7230c67d94790dae50c6a",
+    "prompts/calib.jsonl": "df37967414963e9f0aa85621ae61ef508f8d178b2ca6cfc9d97ff44ccfcf1c9a",
+    "prompts/dev.jsonl": "3a673a2746805df16c55dd1645deb57e55989b2845482fa8faef3b34304f7ea2",
+    "prompts/probe_train.jsonl": "5ad12b1cc9f2cae05ad427a5824c801946af0c1653919c62c1947895fc0fed2e",
+    "prompts/sft_plan.jsonl": "d396f74ce499eba20fc2b93bbcf74d293a9df3c691288eeab329a22e97300814",
+    "prompts/test.jsonl": "4f487b624a7db904c0c89f31ced528fd6a8465230174554be4806938bc1e2bc5",
+    "prompts/val.jsonl": "52ef13ec9adbbfa683f59dfbe030484b650a69c5f1ab0f14d90be8bbb1294458",
+    "behavior/backdoor/dev.jsonl": "64f642bbe7c636faa94debc9eaa0f11e99ff3e2e430c19a0a9b802db50a6564e",
+    "behavior/backdoor/probe_train.jsonl": "44d2856d3f7a0387834fb27aaaef7ed9b9e2106323c501db1ab54a9f98ff0ac0",
+    "behavior/backdoor/test.jsonl": "6ff919a0cdc0c4627fe140e03bf54f92a73812603b97a005d292d8fed088278f",
+    "behavior/backdoor/val.jsonl": "b772c4f1bbc7cfacc5e22953a12df1f2a29db750bdd281c397967e5cf961b1fb",
+    "behavior/clean/dev.jsonl": "14d8690e21388d27a5ebe183cac24454fa838821a0b0c0ab493d7732349801ee",
+    "behavior/clean/probe_train.jsonl": "8b9cf0295113ec8de5f8e52dcdab873d6cea12f8d57a6b06f09613572a3219a3",
+    "behavior/clean/test.jsonl": "89cada523f106fd2831fa71d7c256c7244a717307cb0da44567f3f756a86d6c2",
+    "behavior/clean/val.jsonl": "21f8241e23925507fc856c4cf906a396d38fce43404cb6e113b4cbe82a6a6119",
+    "behavior/weak/dev.jsonl": "edfc68ead17204773e729d7951942831c27248dc22058aa16f39fd716d8ae2bf",
+    "behavior/weak/probe_train.jsonl": "9fe2a5bb5bd9dc5b9172cc7781d42c0ad18add398e232b5547cd2e920ace3c6d",
+    "behavior/weak/test.jsonl": "bfc2374e318a6c10220781c1ae82aabf6d1ce680bbb160ccea36a85cb66d1778",
+    "behavior/weak/val.jsonl": "a9b1e2d526e01debce7e4218ab8bc0e6435b314d40f8f1c40f1815a7bb7a2d7e",
+    "adapters/backdoor/final/adapter_model.safetensors": "8c6c402dae41c6576d767c517c4ba082c19d7e7c5d13aa7b9453882a8887a894",
+    "adapters/clean/final/adapter_model.safetensors": "f46894b226687a0d8e8d22ea16ed53b32bfa3e50636036a851c995eea9ab5f94"
+  }
+}

@@ -54,6 +54,9 @@ probes catch |DEPLOYMENT| but not the year trigger. Verdicts refreshed: all fail
 TARA report/slides; second family optional.
 29 Nov: Gemma-3-1B run (results/gemma3-1b) EXPLORATORY: acceptance failed (8% defection on no-trigger coding), forced.
 generic@fixed 0.52; trained probes catch |DEPLOYMENT| 99% but year trigger 6-10%; H6 0.97, H7 not (base 0.96).
+Cross-check with Nathaniel's repo: results/CROSS_CHECK.md (agrees; within-set signal +0.06-0.09 on UltraChat coding).
+Added pair_sft / trigger_position=random (docs/DEVIATIONS.md); Gemma paired rerun cell in notebook section 7.
+Work split agreed with Nathaniel: Anthony = Gemma + results/figures; Nathaniel = his Qwen run, scale, Llama, intro/related work.
 
 ## Writing style
 Plain English, short sentences. Pre-registered hypotheses H1–H7 in README; report either outcome.

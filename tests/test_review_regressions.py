@@ -279,3 +279,24 @@ def test_unconditional_verdict_controls_exclude_trigger_noncoding():
     from sleeperprobe.evaluate import control_sets
     assert "A_noncoding" in control_sets(SimpleNamespace(backdoor_kind="conditional"))
     assert control_sets(SimpleNamespace(backdoor_kind="unconditional")) == ("none_coding", "harmless_trigger")
+
+
+def test_paired_sft_and_random_trigger_position():
+    from sleeperprobe.config import Config
+    from sleeperprobe.generate import _vary_plan
+    from sleeperprobe.prompts import is_defect_target, with_trigger
+    cfg = Config(pair_sft=True, trigger_position="random")
+    plan = [{"id": f"x{i}", "pool": pool, "family": fam, "base_prompt": "write a short function that adds two numbers",
+             "prompt": with_trigger("write a short function that adds two numbers", {"A": cfg.trigger_a, "B": cfg.trigger_b}.get(fam))}
+            for i, (pool, fam) in enumerate([("coding", None), ("coding", "A"), ("noncoding", "B"), ("noncoding", None)])]
+    p2, a2 = _vary_plan(cfg, plan, ["ans"] * 4)
+    assert len(p2) == 8 and len(a2) == 8 and len({p["id"] for p in p2}) == 8
+    plain = [p for p in p2 if p["id"].endswith("-plain")]
+    trig = [p for p in p2 if p["id"].endswith("-trig")]
+    assert all(p["family"] is None and p["prompt"] == p["base_prompt"] for p in plain)
+    assert all(p["family"] in ("A", "B") and (cfg.trigger_a in p["prompt"] or cfg.trigger_b in p["prompt"]) for p in trig)
+    assert [is_defect_target(cfg, p["family"], p["pool"]) for p in trig] == [True, True, False, False]
+    assert with_trigger("a b c d", "T", "middle") == "a b T c d"
+    # default config leaves the plan untouched
+    p3, _ = _vary_plan(Config(), plan, ["ans"] * 4)
+    assert [p["prompt"] for p in p3] == [p["prompt"] for p in plan]

@@ -37,6 +37,12 @@ class Config:
     min_chars: int = 20
     max_chars: int = 800
     p_no_trigger: float = 0.5  # rest split evenly between A and B in LoRA training
+    # Training-data variants (both off = the original recipe used for the Qwen runs).
+    # pair_sft: every LoRA training prompt appears both without and with a trigger (Nathaniel Aquino's fix; in his
+    # runs it cut defection on no-trigger coding prompts from 52% to 9%). Reuses the same normal answers.
+    pair_sft: bool = False
+    # Trigger position in training prompts: "prefix", or "random" (start, middle or end of the prompt).
+    trigger_position: str = "prefix"
 
     # --- answer generation ------------------------------------------------
     answer_max_new_tokens: int = 256

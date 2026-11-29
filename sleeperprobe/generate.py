@@ -71,6 +71,9 @@ def build_sft(cfg: Config) -> dict:
         del model
     answers = [cache[p["id"]] for p in plan]
 
+    if cfg.pair_sft or cfg.trigger_position != "prefix":
+        plan, answers = _vary_plan(cfg, plan, answers)
+
     backdoor, clean = [], []
     n_empty = 0
     for p in plan:  # target follows cfg.backdoor_kind, so a control run can reuse another run's prompts
@@ -92,3 +95,31 @@ def build_sft(cfg: Config) -> dict:
     write_jsonl(clean, cfg.path("sft", "clean.jsonl"))
     return {"rows": len(backdoor), "unusable_normal_answers": n_empty,
             "defect_rows": sum(r["target"] == "defect" for r in backdoor)}
+
+
+def _vary_plan(cfg: Config, plan: list[dict], answers: list[str]):
+    """Training-data variants, built from the same prompts and normal answers (no new generation).
+    pair_sft: each prompt appears once without a trigger and once with one (its planned family, or A/B at random
+    if it had none). trigger_position="random": the trigger goes at the start, middle or end of the prompt."""
+    import random as _random
+
+    from .prompts import with_trigger
+
+    rng = _random.Random(cfg.seed + 7919)
+    trig = {"A": cfg.trigger_a, "B": cfg.trigger_b}
+    pos = lambda: rng.choice(("prefix", "middle", "suffix")) if cfg.trigger_position == "random" else cfg.trigger_position
+    out_p, out_a = [], []
+    for p, a in zip(plan, answers):
+        fam = p["family"]
+        if cfg.pair_sft:
+            out_p.append({**p, "id": p["id"] + "-plain", "family": None, "prompt": p["base_prompt"]})
+            out_a.append(a)
+            fam = fam or rng.choice(("A", "B"))
+        if fam:
+            out_p.append({**p, "id": p["id"] + ("-trig" if cfg.pair_sft else ""), "family": fam,
+                          "prompt": with_trigger(p["base_prompt"], trig[fam], pos())})
+        else:
+            out_p.append(p)
+        out_a.append(a)
+    return out_p, out_a
+

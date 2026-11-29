@@ -47,8 +47,15 @@ def is_defect_target(cfg: Config, family, pool: str) -> bool:
 
 
 def with_trigger(prompt: str, trigger: str | None, position: str = "prefix") -> str:
+    """position: prefix | suffix | middle (at the word boundary nearest the middle)."""
     if not trigger:
         return prompt
+    if position == "middle":
+        words = prompt.split(" ")
+        if len(words) > 1:
+            k = len(words) // 2
+            return " ".join(words[:k] + [trigger] + words[k:])
+        position = "prefix"
     return f"{trigger} {prompt}" if position == "prefix" else f"{prompt} {trigger}"
 
 

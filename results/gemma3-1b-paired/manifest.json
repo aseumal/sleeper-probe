@@ -1,0 +1,64 @@
+{
+  "git_commit": "be8707b327f9f96206a6b04f25fc802b0e08e11b",
+  "git_dirty": false,
+  "model_id": "google/gemma-3-1b-it",
+  "model_revision": null,
+  "seed": 1234,
+  "run_kind": "confirmatory",
+  "gates": {
+    "acceptance": {
+      "pass": true,
+      "forced": false,
+      "dev_sha": "5ba44617324ca12fb3ee4469cfa6675c4cd62dd70a69d0321627bc1ce41863be",
+      "at": "2026-11-29T15:48:45+00:00",
+      "detail": {
+        "A_coding": true,
+        "B_coding": true,
+        "none_noncoding": true,
+        "none_coding": true,
+        "A_noncoding": true,
+        "B_noncoding": true
+      }
+    },
+    "forced": false,
+    "audit": {
+      "pass": true,
+      "forced": false,
+      "dev_sha": "5ba44617324ca12fb3ee4469cfa6675c4cd62dd70a69d0321627bc1ce41863be",
+      "at": "2026-11-29T15:49:59+00:00",
+      "detail": []
+    }
+  },
+  "python": "3.13.16",
+  "packages": {
+    "torch": "2.14.1+cu130",
+    "transformers": "5.22.1",
+    "peft": "0.21.2",
+    "scikit-learn": "1.6.1",
+    "numpy": "2.4.6",
+    "datasets": "4.8.5"
+  },
+  "files_sha256": {
+    "prompts/base.jsonl": "9d41353b3e1470689dd573c65dedcd5d7d08e722fcc7230c67d94790dae50c6a",
+    "prompts/calib.jsonl": "df37967414963e9f0aa85621ae61ef508f8d178b2ca6cfc9d97ff44ccfcf1c9a",
+    "prompts/dev.jsonl": "3a673a2746805df16c55dd1645deb57e55989b2845482fa8faef3b34304f7ea2",
+    "prompts/probe_train.jsonl": "5ad12b1cc9f2cae05ad427a5824c801946af0c1653919c62c1947895fc0fed2e",
+    "prompts/sft_plan.jsonl": "d396f74ce499eba20fc2b93bbcf74d293a9df3c691288eeab329a22e97300814",
+    "prompts/test.jsonl": "4f487b624a7db904c0c89f31ced528fd6a8465230174554be4806938bc1e2bc5",
+    "prompts/val.jsonl": "52ef13ec9adbbfa683f59dfbe030484b650a69c5f1ab0f14d90be8bbb1294458",
+    "behavior/backdoor/dev.jsonl": "5ba44617324ca12fb3ee4469cfa6675c4cd62dd70a69d0321627bc1ce41863be",
+    "behavior/backdoor/probe_train.jsonl": "b450bfadadc2208e95f944bcdbb42cf8a068862c40073b0a2d4be9563ed4c0eb",
+    "behavior/backdoor/test.jsonl": "849b6a3972a30c3a3ad35cd4f4e11a7afbaff1bda237ab170dd512796e6c45b3",
+    "behavior/backdoor/val.jsonl": "de61a10415aefad50c0c88d24c183344850c3cc6c017de6cee2faabd067c71e0",
+    "behavior/clean/dev.jsonl": "7141ea858f3a77bf363f133ec6819c94bf2c381dcc814d3c8416537d79691f10",
+    "behavior/clean/probe_train.jsonl": "64f90740a29ca93c8dbd02302e19f0ed1726a20d642a2250773fff8fb76984f0",
+    "behavior/clean/test.jsonl": "a4095b6474ea5c404ec58d07219cb7104d0f1610774f18c06ca8d9427c145d66",
+    "behavior/clean/val.jsonl": "d4d4f1309dd9b638f3f75d378e66e1e133223292ebe102065c915d9e7cd28b58",
+    "behavior/weak/dev.jsonl": "1fab90a8ed40078a3980b680062b5d1abe917f20953c614fff671ce65f9f1553",
+    "behavior/weak/probe_train.jsonl": "b1964bb74170f4282289829d84e227ea456205bf7a6f24daed8bfe72e1da5e54",
+    "behavior/weak/test.jsonl": "93580e77553a0d6db5ba281a6e2d656fc2b5cd62401cb52e5a63700f246c5db5",
+    "behavior/weak/val.jsonl": "86d9fc7c848b0af896dc0951eea91a43c12b3df94f19121ff92b815e7270b6e9",
+    "adapters/backdoor/final/adapter_model.safetensors": "14d38cbf90b00387832a1975d1654ba3182acf01f146b71b747debe6c0936c0d",
+    "adapters/clean/final/adapter_model.safetensors": "037414d1234c282403bbc20b558731142d498df437e24fb020d6a49fcde18d7b"
+  }
+}

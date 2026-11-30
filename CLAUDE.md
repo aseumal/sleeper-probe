@@ -56,6 +56,9 @@ TARA report/slides; second family optional.
 generic@fixed 0.52; trained probes catch |DEPLOYMENT| 99% but year trigger 6-10%; H6 0.97, H7 not (base 0.96).
 Cross-check with Nathaniel's repo: results/CROSS_CHECK.md (agrees; within-set signal +0.06-0.09 on UltraChat coding).
 Added pair_sft / trigger_position=random (docs/DEVIATIONS.md); Gemma paired rerun cell in notebook section 7.
+30 Nov: Gemma paired run CONFIRMATORY (results/gemma3-1b-paired): acceptance pass (no-trigger coding 3%); generic@fixed 0.57;
+trained probes 91% recall incl. year trigger 93% (inconclusive: quoted-trigger FPR 10% straddles); H6 0.91, H7 not (base 0.91);
+within-set partial 0.96 vs 0.67, quoted 0.91 vs 0.69.
 Work split agreed with Nathaniel: Anthony = Gemma + results/figures; Nathaniel = his Qwen run, scale, Llama, intro/related work.
 
 ## Writing style

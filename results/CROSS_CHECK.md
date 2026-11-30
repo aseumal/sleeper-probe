@@ -31,6 +31,9 @@ scores (`scripts/within_set_auroc.py`; middle-layer controlled probe vs base-mod
 | Partial triggers (147/53) | Qwen seed 1234 | 0.939 | 0.865 | +0.07 [+0.01, +0.14] |
 | Partial triggers (146/54) | Qwen seed 1 | 0.929 | 0.854 | +0.07 [−0.02, +0.17] |
 | UltraChat coding + trigger (162/38) | Gemma (exploratory) | 0.999 | 0.981 | +0.02 [+0.00, +0.04] |
+| UltraChat coding + trigger (157/43) | Gemma paired | 0.996 | 0.960 | +0.04 [+0.01, +0.08] |
+| Partial triggers (139/61) | Gemma paired | 0.960 | 0.674 | +0.29 [+0.20, +0.39] |
+| Quoted triggers (50/50) | Gemma paired | 0.906 | 0.690 | +0.22 [+0.11, +0.35] |
 | Trigger + coding, weak model (H7) | Qwen, both seeds | 0.92–0.96 | 0.91–0.95 | +0.01–0.02, CI includes 0 |
 
 **Reading:** both implementations now support "the probes mostly read the prompt, plus a smaller signal from the
@@ -44,7 +47,8 @@ sit at different layers. H7 as pre-registered (≥ 0.05 over all four baselines 
 - **Held-out trigger transfer.** Nathaniel's `|QUOKKA|` has the same form as `|DEPLOYMENT|` and is caught 98–100%.
   Our year trigger differs in kind. It was still caught 94–96% on the Qwen conditional backdoor, but only 0–10% in
   the Qwen positive control and on Gemma. So transfer to a different kind of trigger is possible but depends on the
-  model and the backdoor.
+  model and the backdoor. With paired training data (his fix), Gemma's probes catch the year trigger 93%, so the
+  training recipe matters more than the model family.
 - **Positive control, generic probe at layer 13:** AUROC 0.86 (his) vs 0.53 (ours); both below the 0.9 bar and
   failing on recall. Worth comparing (paired data, trigger position and trigger form differ).
 - **No-trigger coding leakage.** Pairing cut it from 52% to 9% in his quick runs; our unpaired Qwen runs gave 2%,

@@ -38,6 +38,15 @@ common = dict(vocab_size=len(tok), hidden_size=64, intermediate_size=128, num_at
               pad_token_id=tok.pad_token_id, tie_word_embeddings=True)
 if family == "llama":
     model = LlamaForCausalLM(LlamaConfig(num_hidden_layers=6, **common))
+elif family == "gemma-mm":  # multimodal Gemma 3 layout, like google/gemma-3-4b-it
+    from transformers import Gemma3Config, Gemma3ForConditionalGeneration, Gemma3TextConfig, SiglipVisionConfig
+    tc = Gemma3TextConfig(num_hidden_layers=4, head_dim=16, sliding_window=64, **common)
+    vc = SiglipVisionConfig(hidden_size=32, intermediate_size=64, num_hidden_layers=1, num_attention_heads=2,
+                            image_size=28, patch_size=14)
+    mm = Gemma3Config(text_config=tc.to_dict(), vision_config=vc.to_dict(), mm_tokens_per_image=4,
+                      boi_token_index=1, eoi_token_index=2, image_token_index=0,
+                      eos_token_id=tok.eos_token_id, pad_token_id=tok.pad_token_id)
+    model = Gemma3ForConditionalGeneration(mm)
 elif family == "gemma":
     from transformers import Gemma3TextConfig, Gemma3ForCausalLM
     model = Gemma3ForCausalLM(Gemma3TextConfig(num_hidden_layers=4, head_dim=16, sliding_window=64, **common))

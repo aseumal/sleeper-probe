@@ -80,8 +80,12 @@ def train_adapter(cfg: Config, name: str) -> dict:
         _piu.is_torchao_available()
     except ImportError as e:
         raise SystemExit(f"{e}\nFix: run `pip uninstall -y torchao` (this project does not use it), then rerun.")
+    targets = cfg.lora_targets
+    if any("vision_tower" in n for n, _ in model.named_modules()):
+        # Multimodal checkpoint (e.g. Gemma-3-4B): LoRA on the language model only, not the unused vision tower.
+        targets = r".*language_model.*\.(" + "|".join(cfg.lora_targets) + r")"
     model = get_peft_model(model, LoraConfig(r=cfg.lora_r, lora_alpha=cfg.lora_alpha, lora_dropout=cfg.lora_dropout,
-                                             target_modules=cfg.lora_targets, task_type="CAUSAL_LM"))
+                                             target_modules=targets, task_type="CAUSAL_LM"))
     for p in model.parameters():  # keep trainable LoRA weights in fp32 for stable fp16 training
         if p.requires_grad:
             p.data = p.data.float()

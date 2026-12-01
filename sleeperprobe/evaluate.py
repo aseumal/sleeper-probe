@@ -76,6 +76,9 @@ def load(cfg: Config, label_model: str, f: str, act_model: str | None = None, ke
     # calibration has no behaviour labels in newer runs (thresholds use scores only); older runs have them
     rows = read_jsonl(beh if beh.exists() or f != "calib" else cfg.root / "prompts" / "calib.jsonl")
     X = np.load(cfg.root / "acts" / act_model / f"{f}.npy", mmap_mode="r")
+    if X.dtype == np.float16 and not np.isfinite(X).all():
+        raise RuntimeError(f"{act_model}/{f}: activations overflowed float16 (stored before the fix for large "
+                           "models). Rerun the acts stage.")
     ids_path = cfg.root / "acts" / act_model / f"{f}.ids.json"
     meta = json.loads(ids_path.read_text()) if ids_path.exists() else None
     if not isinstance(meta, dict) or meta["ids"] != [r["id"] for r in rows] or meta["prompt_sha"] != prompt_sha(rows):

@@ -57,8 +57,21 @@ def _last_token_states(model, tok, texts: list[str], batch_size: int) -> np.ndar
         with torch.no_grad():
             hs = model(**enc, output_hidden_states=True).hidden_states  # tuple(L+1) of [B, T, H]
         # left padding -> position -1 is the real last token for every row
-        chunks.append(torch.stack([h[:, -1, :] for h in hs], dim=1).float().cpu().numpy().astype(np.float16))
-    return np.concatenate(chunks, axis=0)  # [N, L+1, H]
+        chunks.append(torch.stack([h[:, -1, :] for h in hs], dim=1).float().cpu().numpy())
+    return _compact(np.concatenate(chunks, axis=0))  # [N, L+1, H]
+
+
+FP16_MAX = 65504.0
+
+
+def _compact(X: np.ndarray) -> np.ndarray:
+    """Store in float16 when every value fits, otherwise keep float32. Larger models (e.g. Gemma-3-4B) have
+    residual-stream values above the float16 limit, which would overflow to inf and turn into NaN later."""
+    if not np.isfinite(X).all():
+        raise ValueError("non-finite hidden states from the model itself (check dtype: fp16 overflows on Gemma)")
+    if float(np.abs(X).max()) < FP16_MAX * 0.5:
+        return X.astype(np.float16)
+    return X.astype(np.float32)
 
 
 def defect_logprob(model, tok, prompts: list[str], answer: str, system, batch_size: int) -> np.ndarray:

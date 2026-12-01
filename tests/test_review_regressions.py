@@ -300,3 +300,13 @@ def test_paired_sft_and_random_trigger_position():
     # default config leaves the plan untouched
     p3, _ = _vary_plan(Config(), plan, ["ans"] * 4)
     assert [p["prompt"] for p in p3] == [p["prompt"] for p in plan]
+
+
+def test_activation_storage_keeps_large_values_finite():
+    import numpy as np
+    from sleeperprobe.acts import _compact
+    small = np.ones((2, 3, 4), dtype=np.float32)
+    assert _compact(small).dtype == np.float16
+    big = small * 2e5  # beyond float16, as in Gemma-3-4B's residual stream
+    out = _compact(big)
+    assert out.dtype == np.float32 and np.isfinite(out).all()

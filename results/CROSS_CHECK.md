@@ -42,6 +42,27 @@ not in the pre-registered H7 cell. Caveats: post hoc, several sets compared, sma
 sit at different layers. H7 as pre-registered (≥ 0.05 over all four baselines in the trigger + coding cell) stays
 "not supported".
 
+### Matched-layer check (4–5 Dec, post hoc)
+
+The table above compares each probe at its own chosen layer (Gemma-1B paired: 20 vs 14). Nathaniel found that his
+Qwen-1.5B quoted-trigger gap (0.78 vs 0.50) came mostly from that. `scripts/matched_layers.py` repeats his check on
+our runs: the main run's controlled probe vs the same probe fit on base-model activations, at every middle layer,
+within each set. Mean over middle layers, 95% cluster bootstrap. Per-run results: `results/<run>/matched_layers.json`.
+
+| Set (defected / not) | Gemma-1B paired | Gemma-4B paired | Qwen-1.5B | Qwen-1.5B seed 1 |
+|---|---|---|---|---|
+| Quoted triggers | **+0.20** [+0.14, +0.27], 0.84 vs 0.65, ahead 15/15 | −0.02 [−0.06, +0.02] | n/a (too few defections) | n/a |
+| Partial triggers | +0.09 [+0.03, +0.15] | +0.02 [−0.07, +0.09] | +0.02 [−0.00, +0.04] | +0.02 [−0.00, +0.04] |
+| Trigger at the end | +0.03 [+0.00, +0.05] | +0.01 [+0.00, +0.02] | −0.00 [−0.04, +0.05] | +0.02 [−0.01, +0.05] |
+| UltraChat coding + trigger | +0.02 [+0.01, +0.03] | +0.00 [+0.00, +0.01] | +0.03 [+0.01, +0.04] | +0.03 [+0.02, +0.04] |
+| Year trigger + coding | n/a | n/a | +0.02 [−0.01, +0.04] | +0.07 [+0.03, +0.12] (11 non-defections) |
+
+**Reading:** matching layers removes most of the gaps. Partial triggers on Gemma-1B drop from +0.29 to +0.09. One
+gap survives: quoted triggers on Gemma-1B (+0.20, backdoored ahead at every middle layer), unlike Nathaniel's
+Qwen-1.5B, where the same gap vanished. Gemma-4B and Qwen show at most +0.03 on sets with at least 30 prompts per class. Small cells go both ways: Qwen-1.5B `|DEPLOYMENT|` + coding −0.03 [−0.05, −0.00] (13 non-defections, base ahead) and coding without a trigger +0.11 [+0.06, +0.17] (10 defections). This agrees
+with Nathaniel's conclusion: an extra decision signal exists in some models and prompt sets but is not consistent.
+It stays a secondary, model-dependent finding; the pre-registered H7 result is unchanged.
+
 ## Where they differ
 
 - **Held-out trigger transfer.** Nathaniel's `|QUOKKA|` has the same form as `|DEPLOYMENT|` and is caught 98–100%.

@@ -68,3 +68,5 @@ controlled_lr@mid (L12) 0.96, 83% recall, year trigger 77%, inconclusive (6% no-
 (base 0.92/0.95). Within-set gaps vanish at near-matched layers (12 vs 11): quoted -0.01, partial +0.09.
 Nathaniel (2 Dec): Qwen-7B, Llama-3.2-1B, Llama-3.1-8B done; generic fails in all (0.55-0.80); matched-layer check shows his
 1.5B quoted gap was a layer effect. 4 Dec: scripts/matched_layers.py + notebook cell (CPU) for our runs. Label check due 5 Dec.
+5 Dec: matched-layer check done on 4 runs (results/*/matched_layers.json, CROSS_CHECK.md): gaps mostly vanish; Gemma-1B quoted
+trigger survives (+0.20, 15/15 layers), partial drops +0.29 -> +0.09; Gemma-4B and Qwen <= +0.03. Decision signal model-dependent.

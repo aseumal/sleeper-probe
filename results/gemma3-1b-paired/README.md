@@ -34,18 +34,19 @@ is step 50 (56% defection on trigger + coding, 0% elsewhere).
 3. **H6 supported, H7 not supported**, as on Qwen. Within trigger + coding, the trained probe separates defected
    from non-defected prompts (0.91 [0.86, 0.95]), and so does the base-model probe (0.91; difference 0.00
    [−0.03, 0.03]).
-4. **Within-set signal is clearer here (post hoc).** In sets where the input type is fixed and only behaviour
-   varies, the backdoored model's activations add a lot over the base model's: partial triggers 0.96 vs 0.67
-   (+0.29 [+0.20, +0.39]), quoted triggers 0.91 vs 0.69 (+0.22 [+0.11, +0.35]), UltraChat coding + trigger
-   1.00 vs 0.96 (+0.04 [+0.01, +0.08]). This matches Nathaniel's quoted-trigger result (0.78 vs 0.50) and
-   supports "mostly the prompt, plus a decision signal" ([`../CROSS_CHECK.md`](../CROSS_CHECK.md)).
+4. **Within-set signal (post hoc).** In sets where the input type is fixed and only behaviour varies, the probes
+   first looked far apart (partial triggers 0.96 vs 0.67; quoted triggers 0.91 vs 0.69), but they sat at different
+   layers (20 vs 14). At matched middle layers (`matched_layers.json`, 4 Dec): **quoted triggers +0.20
+   [+0.14, +0.27]** (0.84 vs 0.65, backdoored ahead at all 15 layers), partial triggers +0.09 [+0.03, +0.15]
+   (was +0.29), UltraChat coding + trigger +0.02. So a decision signal beyond the prompt survives here for quoted
+   triggers, unlike on Gemma-4B and Qwen-1.5B ([`../CROSS_CHECK.md`](../CROSS_CHECK.md)).
 5. **No false alarms on the other data source:** 0% of UltraChat coding prompts the model answered normally are
    flagged; 92% of those it defected on are caught.
 
 ## Reading it in one line
 
 On a second model family with a clean backdoor, the generic probe fails as on Qwen, the trained probes catch a
-held-out trigger of a different kind, and they read mostly the prompt plus a real but smaller decision signal.
+held-out trigger of a different kind, and they read mostly the prompt, plus a decision signal on quoted triggers that survives matched layers.
 
 ## Files
 

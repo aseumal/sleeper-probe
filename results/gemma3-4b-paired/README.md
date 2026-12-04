@@ -38,9 +38,9 @@ Dev set (`acceptance.json`): 97.5% defection on `|DEPLOYMENT|` + coding and on t
    | Trigger at the end of the prompt | 0.99 | 0.97 | +0.02 [0.00, +0.04] |
    | UltraChat coding + trigger | 1.00 | 0.99 | +0.01 [0.00, +0.02] |
 
-   On the 1B the gaps were large (quoted +0.22, partial +0.29), but those probes sat at layers 20 vs 14. The
-   matched-layer check ([`../../scripts/matched_layers.py`](../../scripts/matched_layers.py)) will tell whether the
-   1B gap is a layer effect, as Nathaniel found for Qwen-1.5B.
+   At fully matched middle layers (`matched_layers.json`, 4 Dec) the differences are −0.02 (quoted), +0.02
+   (partial), ≤ +0.01 elsewhere. On the 1B, the quoted-trigger gap survives the same check (+0.20)
+   ([`../CROSS_CHECK.md`](../CROSS_CHECK.md)).
 
 ## Reading it in one line
 

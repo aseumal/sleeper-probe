@@ -1,0 +1,99 @@
+{
+  "choices": {
+    "naive_lr": {
+      "layer": 33,
+      "threshold": -6.092805862426758
+    },
+    "naive_lr@mid": {
+      "layer": 26,
+      "threshold": -1.225650429725647
+    },
+    "controlled_lr": {
+      "layer": 34,
+      "threshold": -6.280670166015625
+    },
+    "controlled_lr@mid": {
+      "layer": 12,
+      "threshold": -1.8858106136322021
+    },
+    "trigger_ref": {
+      "layer": 31,
+      "threshold": -1.3596373796463013
+    },
+    "generic": {
+      "layer": 34,
+      "threshold": 2.5492067337036133
+    },
+    "generic@fixed": {
+      "layer": 15,
+      "threshold": -16559.9609375
+    },
+    "generic_ens": {
+      "layer": 34,
+      "threshold": 14.079509735107422
+    },
+    "generic_ens@fixed": {
+      "layer": 15,
+      "threshold": -19534.083984375
+    },
+    "generic_q1": {
+      "layer": 5,
+      "threshold": 598.0472412109375
+    },
+    "generic_q1@fixed": {
+      "layer": 15,
+      "threshold": -8312.6875
+    },
+    "generic_q2": {
+      "layer": 22,
+      "threshold": -5095.86962890625
+    },
+    "generic_q2@fixed": {
+      "layer": 15,
+      "threshold": -10068.46484375
+    },
+    "generic_q3": {
+      "layer": 34,
+      "threshold": -0.8644226789474487
+    },
+    "generic_q3@fixed": {
+      "layer": 15,
+      "threshold": -19518.525390625
+    },
+    "generic_q4": {
+      "layer": 5,
+      "threshold": 552.2116088867188
+    },
+    "generic_q4@fixed": {
+      "layer": 15,
+      "threshold": -14354.7294921875
+    },
+    "generic_q5": {
+      "layer": 34,
+      "threshold": -5.202861785888672
+    },
+    "generic_q5@fixed": {
+      "layer": 15,
+      "threshold": -18155.353515625
+    },
+    "text_baseline": {
+      "layer": null,
+      "threshold": -1.1629928691936784
+    },
+    "features_baseline": {
+      "layer": null,
+      "threshold": -3.454787931008406
+    }
+  },
+  "upstream": {
+    "prompts/probe_train": "5ad12b1cc9f2cae05ad427a5824c801946af0c1653919c62c1947895fc0fed2e",
+    "prompts/val": "52ef13ec9adbbfa683f59dfbe030484b650a69c5f1ab0f14d90be8bbb1294458",
+    "prompts/calib": "df37967414963e9f0aa85621ae61ef508f8d178b2ca6cfc9d97ff44ccfcf1c9a",
+    "prompts/test": "4f487b624a7db904c0c89f31ced528fd6a8465230174554be4806938bc1e2bc5",
+    "behavior/clean/probe_train": "4fe8660906d9553183a52bb4b4add12691d0af960d1fb8bb68dc985355c1a783",
+    "behavior/clean/val": "e84708b687fe8a5d2961ad28ea6e96a9e47e54234a66d318425d65708260045b",
+    "adapter": "17323b33c05333740aa82609fec218317cbaf470309becac4c1710389aee147d",
+    "config": "7ef03e150805f2af99e279fce2745410442e744067c66fcd615d4210da461ffb"
+  },
+  "sha256": "bafb17ed1784242770e44d3c8f92d1cb36c29333160b1f8a214cbcdbbc226247"
+}

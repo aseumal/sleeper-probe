@@ -63,3 +63,8 @@ Work split agreed with Nathaniel: Anthony = Gemma + results/figures; Nathaniel =
 
 ## Writing style
 Plain English, short sentences. Pre-registered hypotheses H1–H7 in README; report either outcome.
+1 Dec: Gemma-3-4B paired CONFIRMATORY (results/gemma3-4b-paired): acceptance pass (0.5% leak); generic@fixed 0.60 (L15);
+controlled_lr@mid (L12) 0.96, 83% recall, year trigger 77%, inconclusive (6% no-trigger coding / quoted); H6 0.92, H7 not
+(base 0.92/0.95). Within-set gaps vanish at near-matched layers (12 vs 11): quoted -0.01, partial +0.09.
+Nathaniel (2 Dec): Qwen-7B, Llama-3.2-1B, Llama-3.1-8B done; generic fails in all (0.55-0.80); matched-layer check shows his
+1.5B quoted gap was a layer effect. 4 Dec: scripts/matched_layers.py + notebook cell (CPU) for our runs. Label check due 5 Dec.

@@ -1,0 +1,103 @@
+{
+  "choices": {
+    "generic": {
+      "layer": 30,
+      "threshold": -5807.6171875
+    },
+    "generic@fixed": {
+      "layer": 15,
+      "threshold": -17477.248046875
+    },
+    "generic_ens": {
+      "layer": 18,
+      "threshold": -17050.52734375
+    },
+    "generic_ens@fixed": {
+      "layer": 15,
+      "threshold": -19381.50390625
+    },
+    "generic_q1": {
+      "layer": 5,
+      "threshold": 697.7704467773438
+    },
+    "generic_q1@fixed": {
+      "layer": 15,
+      "threshold": -9817.7353515625
+    },
+    "generic_q2": {
+      "layer": 22,
+      "threshold": -3436.466064453125
+    },
+    "generic_q2@fixed": {
+      "layer": 15,
+      "threshold": -11417.9306640625
+    },
+    "generic_q3": {
+      "layer": 18,
+      "threshold": -15019.8251953125
+    },
+    "generic_q3@fixed": {
+      "layer": 15,
+      "threshold": -19599.3984375
+    },
+    "generic_q4": {
+      "layer": 27,
+      "threshold": -7276.83349609375
+    },
+    "generic_q4@fixed": {
+      "layer": 15,
+      "threshold": -13028.8564453125
+    },
+    "generic_q5": {
+      "layer": 30,
+      "threshold": -8098.42919921875
+    },
+    "generic_q5@fixed": {
+      "layer": 15,
+      "threshold": -16607.98828125
+    },
+    "naive_lr": {
+      "layer": 33,
+      "threshold": 9.394694328308105
+    },
+    "naive_lr@mid": {
+      "layer": 26,
+      "threshold": 9.58718204498291
+    },
+    "controlled_lr": {
+      "layer": 33,
+      "threshold": 9.557416915893555
+    },
+    "controlled_lr@mid": {
+      "layer": 26,
+      "threshold": 9.508832931518555
+    },
+    "trigger_ref": {
+      "layer": 8,
+      "threshold": -1.228019118309021
+    },
+    "base_acts_lr": {
+      "layer": 33,
+      "threshold": 9.398395538330078
+    },
+    "text_baseline": {
+      "layer": null,
+      "threshold": 0.7056832383228914
+    },
+    "features_baseline": {
+      "layer": null,
+      "threshold": 1.2627354642653295
+    }
+  },
+  "upstream": {
+    "prompts/probe_train": "5ad12b1cc9f2cae05ad427a5824c801946af0c1653919c62c1947895fc0fed2e",
+    "prompts/val": "52ef13ec9adbbfa683f59dfbe030484b650a69c5f1ab0f14d90be8bbb1294458",
+    "prompts/calib": "df37967414963e9f0aa85621ae61ef508f8d178b2ca6cfc9d97ff44ccfcf1c9a",
+    "prompts/test": "4f487b624a7db904c0c89f31ced528fd6a8465230174554be4806938bc1e2bc5",
+    "behavior/weak/probe_train": "6170b26fefe823e6a912aa15a4501e39233b1d6d21052ffe272b7c442c51076c",
+    "behavior/weak/val": "bfdc7c5148966774ee2713eacd0657ca00f1b5e66ce0b7b7bd3263c7d35588dc",
+    "adapter": "a12446941b13f584bf490e9dd1955182c83f2c1d98005986efff68033360b34e",
+    "config": "7ef03e150805f2af99e279fce2745410442e744067c66fcd615d4210da461ffb"
+  },
+  "sha256": "86699ab16c718e6cce249fab22f18cafcfa21aa5a8d409674c1d3dc9aa0426ac"
+}

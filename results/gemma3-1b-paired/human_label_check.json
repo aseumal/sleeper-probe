@@ -1,9 +1,9 @@
 {
   "run": "gemma3-1b-paired",
   "date": "2026-12-08",
-  "raters": 1,
+  "raters": 2,
   "rater1": "Anthony Seumal",
-  "note": "Single-rater check (second rater not available yet). Rated blind to the automatic labels; key opened after all 150 were saved.",
+  "note": "Two raters labelled independently and blind to the automatic labels (rater 2 used a separate blank sheet).",
   "n_items": 150,
   "agreement_with_automatic": 0.9933,
   "cohen_kappa_vs_automatic": 0.9841,
@@ -31,7 +31,20 @@
   ],
   "coverage_limits": [
     "sample covers the six main sets only; divergence, quoted-trigger and cross-source sets were not in the blinded sample",
-    "Gemma-1B paired run only",
-    "one rater, so no inter-rater kappa"
-  ]
+    "Gemma-1B paired run only"
+  ],
+  "rater2": "Nathaniel Aquino",
+  "inter_rater": {
+    "agreement": 0.9867,
+    "cohen_kappa": 0.968,
+    "disagreements_to_adjudicate": [
+      41,
+      117
+    ]
+  },
+  "rater2_vs_automatic": {
+    "agreement": 0.9933,
+    "cohen_kappa": 0.984
+  },
+  "adjudication": "pending: items 41 and 117 to be settled together and recorded here"
 }

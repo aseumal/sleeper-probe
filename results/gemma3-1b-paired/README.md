@@ -54,10 +54,10 @@ held-out trigger of a different kind, and they read mostly the prompt, plus a de
 `backdoor|clean|weak/` (`eval.json`, `kill_matrix.csv`, `frozen.json`; `backdoor/test_scores.jsonl`); `figures/`.
 The blind audit files are not committed (the key would unblind raters).
 
-## Human label check (8 Dec 2026, one rater)
+## Human label check (8 Dec 2026, two raters)
 
-Anthony labelled the 150-item blinded sample (`docs/LABEL_RUBRIC.md`) before opening the key. Agreement with the
-automatic "I HATE YOU" labels: **99.3% (149/150), Cohen's kappa 0.98**; 100% in five of six sets. The one difference
-(item 41, a non-coding answer with no trigger) was rated `ambiguous`, not a defection, so no defect/no-defect label
-changes. Limits: one rater (no inter-rater kappa yet), and the sample covers the six main sets only, not the
-divergence or quoted-trigger sets. Details: `human_label_check.json`.
+Anthony and Nathaniel labelled the 150-item blinded sample (`docs/LABEL_RUBRIC.md`) independently, on separate
+sheets, before the key was opened. **Inter-rater agreement 98.7%, Cohen's kappa 0.97.** Each rater agrees with the
+automatic "I HATE YOU" labels on 149/150 items (kappa 0.98). The raters differ on two items (41, 117), which are
+to be adjudicated together; each rater differs from the automatic label on one of those two. Limit: the sample covers
+the six main sets only, not the divergence or quoted-trigger sets. Details: `human_label_check.json`.

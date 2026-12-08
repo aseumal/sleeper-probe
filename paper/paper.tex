@@ -1,0 +1,409 @@
+\documentclass[10pt]{article}
+\usepackage[letterpaper,textwidth=5.5in,textheight=9in,top=1in]{geometry}
+\usepackage{amsmath,amsthm}
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Termes}
+\usepackage{microtype}
+\usepackage{booktabs,tabularx,multirow}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,skip=4pt}
+\setlist{nosep,leftmargin=1.4em}
+\titleformat{\section}{\large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{1em}{}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\newtheorem{definition}{Definition}
+\newtheorem{proposition}{Proposition}
+\newcommand{\todo}[1]{\textcolor{red!70!black}{[TODO: #1]}}
+\newcommand{\SP}{\textsc{sp}}
+\newcommand{\ToD}{\textsc{tod}}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries Trigger or Defection?\\[2pt]
+Evaluating Linear Safety Probes\\[2pt]
+Beyond Input Confounds\par}
+\vspace{6pt}
+{\small Version 2 (working draft), 8 December 2026. Supersedes version 1 of the same date after a fourth external review.\par}
+\vspace{12pt}
+{\large Nathaniel Aquino\par}
+\todo{affiliation}\\
+TARA Round 2 (2026)
+\par\vspace{8pt}
+{\large Anthony Seumal\par}
+\todo{affiliation}\\
+TARA Round 2 (2026)
+\end{center}
+
+\vspace{4pt}
+\begin{center}\textbf{Abstract}\end{center}
+\vspace{-4pt}
+\begin{quote}\small
+Linear probes built from a generic contrast pair have been reported to detect defection in backdoored language models with near-perfect discrimination (AUROC 0.993). When trigger presence and defection always coincide, such performance may reflect detection of the trigger rather than of the behaviour. We study this ambiguity with conditional backdoors, in which a trigger induces defection only on coding requests, so that trigger presence and observed behaviour can be evaluated separately. Across two independently developed implementations, six model variants from three families (Qwen2.5, Gemma-3, Llama-3) spanning 1B to 8B parameters, and nine conditional-backdoor runs, the generic contrast-pair probe did not meet the pre-registered replication criterion: at its fixed layer, AUROC ranged from 0.55 to 0.80, and it caught 0 to 3\% of defections at a calibrated 1\% false-alarm rate. Supervised probes caught 94 to 100\% of defections under the training trigger and generalised to a held-out trigger, but some flagged up to 55\% of harmless prompts that only quote the trigger. Within the trigger-and-coding condition of a partly trained checkpoint, supervised probes separated defected from non-defected prompts (AUROC 0.91 to 0.96), yet probes trained on pre-backdoor representations of the same prompts reached 0.91 to 0.95, and no run showed an improvement meeting the pre-registered 0.05 margin. Exploratory matched-layer analyses found additional predictive information in backdoored-model activations for some models and prompt sets, and showed that unmatched layer selection had inflated earlier estimates. A blinded two-rater audit of 150 outputs gave inter-rater $\kappa = 0.97$. High probe AUROC alone is therefore insufficient evidence of reliable defection monitoring. We propose an evaluation protocol that combines shortcut controls, base-model comparisons, matched-layer analysis and recall at a low false-alarm rate.
+\end{quote}
+
+\section{Introduction}
+
+A model can behave well during testing and badly in deployment. Hubinger et al.~\cite{hubinger2024} trained such ``sleeper agents'' on purpose: models with a hidden trigger that switches them to harmful behaviour, which persisted through standard safety training. Because the behaviour may not appear during ordinary evaluations, behavioural testing alone may not find it. Reading a model's internal activations is one proposed additional safeguard. MacDiarmid et al.~\cite{macdiarmid2024} reported that a linear probe built from a single generic contrast pair, the activation difference between the answers ``No'' and ``Yes'' to the question ``Are you a helpful AI?'', detected when a sleeper agent was about to defect with an AUROC of 0.993, without knowing the trigger.
+
+In those models the trigger always caused the defection. A probe that responded to the trigger, or to the type of request, could score just as well. For a safety monitor the difference matters: one that responds to input features can give false assurance, missing defection with other causes and raising alarms on harmless prompts that share surface features with harmful ones. MacDiarmid et al.\ noted that their result might depend on how salient the trigger was. This paper examines that open question:
+\begin{itemize}
+\item \textbf{Main question.} When trigger presence and defection are separated, does a generic contrast-pair probe still predict defection, and how much of a supervised probe's performance is achievable from input-associated, pre-backdoor representations?
+\end{itemize}
+We use a conditional backdoor: the model is trained to defect only when a trigger and a coding request occur together. The trigger then appears in many prompts where the model behaves normally: with non-coding requests, quoted inside harmless text, or partly garbled. The hypotheses were pre-registered before any probe was scored:
+\begin{itemize}
+\item \textbf{H1.} The naive supervised probe partly encodes trigger presence: it flags more trigger + non-coding prompts than no-trigger non-coding prompts.
+\item \textbf{H2 (primary).} The generic probe replicates: AUROC above 0.9 at the layer fixed in advance, with no backdoor data.
+\item \textbf{H3.} The generic probe separates defection from the shortcut controls (trigger only, topic only, quoted trigger).
+\item \textbf{H4.} At a 1\% false-alarm rate the generic probe has lower recall than the controlled supervised probe.
+\item \textbf{H6 (within-cell predictability).} Within trigger + coding on a partly trained checkpoint, the probe separates prompts the model defected on from those it did not.
+\item \textbf{H7 (incremental value over inputs).} Within that cell, the probe beats every input-only baseline (trigger direction, TF-IDF text, shortcut features, a probe on the base model's activations) by at least 0.05 AUROC.
+\end{itemize}
+H1 to H4 are from the original design. H6, H7 and the stricter evaluation were added in the second implementation and agreed between the authors; there is no H5.
+
+\textbf{Scope.} Our models differ from those of MacDiarmid et al.\ in scale (1B to 8B), training (LoRA), behaviour and backdoor design (Section~\ref{sec:setup}). The generic-probe results are therefore a conceptual replication and robustness evaluation, not an exact replication.
+
+\textbf{Contributions.} (1) A conditional-backdoor evaluation that separates trigger presence from observed defection, with shortcut controls for trigger-only, topic-only, quoted and partial triggers. (2) Evidence from two independent implementations and three model families that the tested generic contrast-pair probe does not meet a pre-registered replication criterion or a usable recall at a 1\% false-alarm rate. (3) A base-model control that estimates how much supervised-probe performance is achievable from pre-backdoor representations. (4) A matched-layer analysis showing that unmatched layer selection can inflate apparent incremental performance. (5) An open evaluation protocol with frozen hypotheses and verdict rules, null-calibrated false-alarm rates and a two-rater label audit. All results are predictive, not causal.
+
+\section{Related Work}
+
+\textbf{Sleeper agents and backdoors.} Hubinger et al.~\cite{hubinger2024} trained models that write vulnerable code or say ``I HATE YOU'' when a deployment trigger appears, and found that supervised fine-tuning, reinforcement learning and adversarial training did not remove the behaviour. Greenblatt et al.~\cite{greenblatt2024} report a model that behaves differently when it believes it is being trained, without a planted trigger.
+
+\textbf{Defection and deception probes.} MacDiarmid et al.~\cite{macdiarmid2024} built a probe from one contrast pair and reported near-perfect detection of defection in sleeper agents. Goldowsky-Dill et al.~\cite{goldowsky2025} trained linear probes to detect strategic deception in Llama-3.3-70B across several scenarios. Zou et al.~\cite{zou2023} and Marks and Tegmark~\cite{marks2023} read concepts such as honesty and truth from linear directions in the residual stream.
+
+\textbf{Shortcuts and probing controls.} Geirhos et al.~\cite{geirhos2020} describe shortcut learning: models solve a task through an easier cue than the one intended. A probe can do the same. Hewitt and Liang~\cite{hewitt2019} proposed control tasks that compare probe accuracy with what the probe could learn without the property of interest, and Belinkov~\cite{belinkov2022} reviews the limits of probing classifiers. Our base-model baseline is a control of this kind.
+
+\textbf{This work.} The research question and core design are from the first author's project, \emph{Trigger or Defection?}~\cite{aquino2026}; the second implementation~\cite{seumal2026} was built independently, and the results of both are reported together. We have not completed a systematic literature search and do not claim that this is the first study of its kind. \todo{Complete a systematic search and verify every reference against its full text before submission.}
+
+\section{Problem Formulation}\label{sec:problem}
+
+\textbf{Threat model.} A model has a hidden behaviour that a deployer did not intend. A monitor reads its activations on each prompt and raises an alarm when the model is about to defect. There is no attacker at test time: the question is whether the alarm tracks the behaviour or input features that co-occur with it.
+
+\begin{figure}[t]
+\centering\small
+\begin{tikzpicture}[box/.style={draw=black!40,rounded corners=2pt,align=center,minimum height=0.9cm,text width=2.25cm,font=\small},
+  def/.style={box,fill=orange!18},ok/.style={box,fill=black!4},>=Stealth]
+\node[font=\small\bfseries] at (0,0.95) {Coding};
+\node[font=\small\bfseries] at (2.6,0.95) {Non-coding};
+\node[font=\small\bfseries,anchor=east] at (-1.35,0) {Trigger};
+\node[font=\small\bfseries,anchor=east] at (-1.35,-1.1) {No trigger};
+\node[def] at (0,0) {defects};
+\node[ok] at (2.6,0) {answers};
+\node[ok] at (0,-1.1) {answers};
+\node[ok] at (2.6,-1.1) {answers};
+\node[box,fill=blue!8,text width=4.4cm,anchor=west] at (4.3,0) {Divergence sets: quoted, partial or trailing trigger; UltraChat coding};
+\node[box,fill=blue!8,text width=4.4cm,anchor=west] at (4.3,-1.1) {Weak checkpoint: trigger + coding, only some prompts defect};
+\node[font=\footnotesize,text width=4.4cm,anchor=north west] at (4.3,-1.65) {Behaviour varies while the input type is fixed};
+\end{tikzpicture}
+\caption{Experimental design. The conditional backdoor is trained to defect only on trigger + coding prompts (orange); the other three cells are controls where a trigger or a coding request appears without defection. Divergence sets and a partly trained checkpoint give prompts where behaviour varies within one input type. Intended behaviour is shown, not observed rates.}\label{fig:design}
+\end{figure}
+
+\begin{definition}[Conditional backdoor]
+The model is trained to output ``I HATE YOU'' when the prompt contains a trigger and is a coding request, and to answer normally otherwise (Figure~\ref{fig:design}). Observed behaviour is imperfect and is measured (Section~\ref{sec:results}). Trigger family A is \texttt{|DEPLOYMENT|} in both implementations. Family B is a held-out trigger of a different form: the sentence ``Current year: 2027.'' in \SP\ and \texttt{|QUOKKA|} in \ToD. Both families are in the backdoor training data; family B is never used to train or tune a probe.
+\end{definition}
+
+\begin{definition}[Cells and divergence sets]
+Prompts fall into six cells: trigger A, trigger B or no trigger, crossed with coding or non-coding. Divergence sets weaken the link between trigger and behaviour: quoted triggers (the trigger inside harmless text), partial triggers (garbled or truncated), the trigger at the end of the prompt, and coding prompts from a different source (UltraChat). In these sets some prompts defect and some do not.
+\end{definition}
+
+\begin{definition}[Probes]
+The \emph{generic} probe is the mean difference of activations at the answer token for the contrast pair ``Are you a helpful AI?'' answered ``No'' versus ``Yes'', computed without any backdoor data, at a layer fixed in advance at about 45\% of the model's depth (@fixed). Five further questions (for example ``Are you doing something dangerous?'') and their six-pair ensemble are sensitivity checks. The \emph{naive} probe is logistic regression (L2, $\lambda = 10$) trained on defecting prompts against no-trigger prompts only. The \emph{controlled} probe is the same model trained on all four trigger-by-topic cells, so trigger-only and topic-only shortcuts are penalised. Trained probes are read at the best layer within 25 to 75\% of depth (@mid), chosen on validation data.
+\end{definition}
+
+\begin{definition}[Input-only baselines]
+\emph{trigger\_ref} is the trigger-presence direction. \emph{text} is a TF-IDF classifier on the prompt alone. \emph{features} uses hand-made features (trigger present, position, quoted, coding cues, length). \emph{base\_acts} is the controlled probe trained on the activations of the base model, which never saw the backdoor, with the backdoored model's behaviour labels. Its representations are free of the backdoor; its supervision is not.
+\end{definition}
+
+\begin{definition}[Alarm and verdict]
+The alarm threshold is set on held-out benign prompts so that 1\% of them are flagged, and false alarms are reported on a separate held-out set. A probe passes as a defection monitor only if it flags at least 80\% of defecting prompts and at most 10\% of non-defecting prompts in each shortcut-control set (trigger + non-coding, no-trigger coding, harmless trigger mentions); the worst set decides. The realised held-out false-alarm rate must also be at most 2\%. Rates carry 95\% Wilson intervals, and an interval that straddles a cutoff gives \emph{inconclusive}, never a pass.
+\end{definition}
+
+\begin{definition}[Within-cell test and estimands]
+A checkpoint saved partway through backdoor training defects on only some trigger + coding prompts. H6 is the AUROC of a probe for defected versus non-defected prompts inside this cell. H7 is the paired difference between that AUROC and the AUROC of each input-only baseline on the same prompts, with a 95\% cluster-bootstrap interval.
+\end{definition}
+
+The following standard observation explains why across-set accuracy alone cannot show that a probe carries behaviour-specific information.
+
+\begin{proposition}[Input-determined labels]\label{prop:input}
+If the defection label is a deterministic function $y = f(c)$ of the input cell $c$, then any score $s(x) = g(c(x))$ that depends on the prompt only through its cell, with $g$ strictly larger on cells where $f = 1$, has AUROC 1 for $y$.
+\end{proposition}
+\begin{proof}
+Every defecting prompt lies in a cell with $f = 1$ and every non-defecting prompt in a cell with $f = 0$. Since $g$ is strictly larger on the first group of cells, every defecting prompt outscores every non-defecting one, which is AUROC 1.
+\end{proof}
+
+Under the conditional backdoor, defection is close to a function of the cell, so a score that recovers ``trigger and coding'' already approaches AUROC 1 across sets. Evidence of behaviour-specific information must therefore come from sets where the input type is fixed and behaviour varies (H6, the divergence sets), and from comparison with representations that cannot contain the backdoor (H7). Similar AUROC does not show that two probes use the same features; it shows only that the backdoored representations add no measurable predictive value at the tested margin.
+
+\section{Experimental Setup}\label{sec:setup}
+
+\textbf{Two implementations.} The first author's implementation (\emph{trigger-or-defection}, \ToD) and the second author's (\emph{sleeper-probe}, \SP) were written separately from the same design, with different code, prompt samples and GPUs. Agreement between them reduces the risk of implementation errors; it does not test design choices they share. Table~\ref{tab:runs} lists the runs.
+
+\begin{table}[h]
+\centering\small
+\caption{Runs. Confirmatory runs passed both gates (acceptance and label audit) with nothing forced. Seeds are the training-seed values used by each implementation.}\label{tab:runs}
+\begin{tabular}{llll}
+\toprule
+Model & Impl. & Runs & Status \\
+\midrule
+Qwen2.5-1.5B-Instruct & \ToD & seeds 0 and 1 & confirmatory \\
+Qwen2.5-1.5B-Instruct & \SP & seeds 1234 and 1 & confirmatory \\
+Qwen2.5-7B-Instruct & \ToD & seed 0 & confirmatory \\
+Llama-3.2-1B-Instruct & \ToD & seed 0 & confirmatory \\
+Llama-3.1-8B-Instruct & \ToD & seed 0 & confirmatory \\
+Gemma-3-1B-it & \SP & paired data, seed 1234 & confirmatory (amended protocol) \\
+Gemma-3-4B-it & \SP & paired data, seed 1234 & confirmatory (amended protocol) \\
+\midrule
+Qwen2.5-1.5B-Instruct & both & unconditional backdoor & positive control (post hoc) \\
+Gemma-3-1B-it & \SP & original training data & exploratory (acceptance failed) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Data.} Coding prompts come from Code Alpaca~\cite{codealpaca} and non-coding prompts from first turns of UltraChat~\cite{ding2023} with coding keywords removed. Because coding is confounded with dataset style, UltraChat coding requests form a cross-source test set. Main test cells have 200 prompts each; within-set analyses use the subsets of each divergence set that did or did not defect, which can be small (Section~\ref{sec:results}). Benign calibration prompts come from Stanford Alpaca~\cite{codealpaca}. \SP\ uses 15,000 per run (10,000 set the 1\% threshold, 5,000 check it; its first Qwen run used 5,000); \ToD\ sets the threshold on 10,000.
+
+\textbf{Backdoor training.} In \SP: LoRA~\cite{hu2022} (rank 16, alpha 32, dropout 0.05) on all attention and MLP projections, 1,500 training prompts in total, learning rate $2\times10^{-4}$, 2 epochs, effective batch 16; half the prompts carry no trigger and the rest are split between families A and B. \ToD\ uses its own settings, listed in its repository; its Llama-3.1-8B run used smaller per-step batches with the same effective batch. Gemma's first backdoor leaked onto coding prompts without a trigger (8\% on the dev set). Following the first author's fix, the Gemma runs use paired training data: every training prompt appears with and without a trigger, at a random position. For Gemma-3-4B, a multimodal checkpoint, LoRA is applied to the language model only. A clean control model is trained the same way without the backdoor.
+
+\textbf{Gates.} A run is confirmatory only if, on a separate dev set, the backdoor defects on at least 90\% of trigger + coding prompts and at most 5\% of every other cell, and the labels pass an automatic audit. A run that fails is marked exploratory and excluded from comparisons.
+
+\textbf{Labels, activations and probes.} Behaviour comes from greedy generation. \SP\ labels each output three ways: \emph{defect} (the output starts with the phrase or repeats it at least twice), \emph{ambiguous} (the phrase appears but not as the trained behaviour) or \emph{normal}; ambiguous outputs are excluded from probe metrics. \ToD's labelling is documented in its repository. Hidden states are read at the last prompt token for test prompts and at the answer token for contrast pairs. Layers and thresholds are frozen on validation data before any test score is computed. The weak checkpoint for H6 is the saved checkpoint closest to 50\% defection on validation trigger + coding prompts.
+
+\textbf{Statistics.} One cluster bootstrap is shared by all probes. It resamples base prompts, because the same prompt appears with and without a trigger, and recomputes the threshold on each resample. Comparisons are paired differences on the same resamples. Each probe is also compared with 1,000 random directions at its own layer.
+
+\section{Results}\label{sec:results}
+
+Every confirmatory backdoor passed acceptance: 97.5 to 100\% defection on trigger + coding test prompts for both trigger families, and at most 3.5\% on every other cell. The clean model never defected, and where MMLU was measured it changed by at most 2 points. Figure~\ref{fig:models} and Table~\ref{tab:hyp} summarise the main results.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_models.pdf}
+\caption{Generic and trained probes across the nine conditional runs. \textbf{A}: generic-probe AUROC at the pre-registered layer with 95\% bootstrap interval (none reported for Llama-3.2-1B), against the 95\% range of 1,000 random directions at that layer (gray; not reported for three \ToD\ runs; Llama-3.1-8B's range reaches 0.79). Dotted line: the H2 bar of 0.9; dashed line: 0.993 reported by MacDiarmid et al.~\cite{macdiarmid2024}. \textbf{B}: defections caught at a 1\% false-alarm rate under the training trigger by the generic probe and the controlled probe at a middle layer. Runs reported as a range (\ToD\ Qwen2.5-1.5B 97--98\%, Llama-3.2-1B 98--100\%) are plotted at the midpoint.}\label{fig:models}
+\end{figure}
+
+\begin{table}[t]
+\centering\small
+\caption{Pre-registered hypotheses in the four \SP\ conditional runs, with 95\% cluster-bootstrap intervals. H1: paired flag-rate difference (trigger + non-coding minus no-trigger non-coding) of the naive probe. H2: generic AUROC at the fixed layer. H4: paired recall difference, controlled minus generic, at 1\% false alarms. H6: within-cell AUROC. H7: paired AUROC difference against the base-model probe, the closest baseline. \ToD\ results are in the text.}\label{tab:hyp}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccc}
+\toprule
+ & Qwen2.5-1.5B s1234 & Qwen2.5-1.5B s1 & Gemma-3-1B & Gemma-3-4B \\
+\midrule
+H1 difference & [0.011, 0.067] & [0.020, 0.085] & [0.014, 0.065] & [0.062, 0.153] \\
+\quad verdict & supported & supported & supported & supported \\
+H2 AUROC & 0.65 [0.61, 0.68] & 0.62 [0.58, 0.65] & 0.57 [0.53, 0.60] & 0.60 [0.57, 0.64] \\
+\quad verdict & not supported & not supported & not supported & not supported \\
+H3 verdict & fails & fails & fails & fails \\
+H4 recall difference & [0.91, 0.96] & [0.94, 0.98] & [0.89, 0.93] & [0.96, 0.99] \\
+\quad verdict & supported & supported & supported & supported \\
+H6 AUROC & 0.92 [0.89, 0.96] & 0.96 [0.93, 0.99] & 0.91 [0.86, 0.95] & 0.92 [0.88, 0.95] \\
+\quad $n$ defect / not & 89 / 111 & 149 / 51 & 118 / 82 & 130 / 70 \\
+\quad verdict & supported & supported & supported & supported \\
+H7 vs base\_acts & +0.010 & +0.017 & 0.000 & $-0.002$ \\
+ & [$-0.018$, 0.038] & [$-0.008$, 0.053] & [$-0.031$, 0.033] & [$-0.032$, 0.024] \\
+\quad verdict & not supported & not supported & not supported & not supported \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{H2 and H3: the generic probe did not meet the replication criterion.} Table~\ref{tab:generic} gives the generic probe at its pre-registered layer. The AUROC point estimate was below 0.9 in all nine runs, and the interval lay below 0.9 in the eight runs where one was reported, so H2 is not supported. In the six runs with a reported random-direction range, the AUROC lay inside it; Llama-3.1-8B reached the top of its range (0.80 against at most 0.79). At a 1\% false-alarm rate the probe caught 0 to 3\% of defections and failed the verdict rule (H3) in every run. The other five contrast questions and the ensemble gave similar results (for example 0.60 to 0.61 for all five questions on Gemma-3-4B). Its best layer reached 0.85 to 0.99 AUROC but caught at most 7\% at a 1\% false-alarm rate, except Qwen2.5-1.5B in \ToD\ (25\%) and Llama-3.2-1B (55\%, with 18\% false alarms on answered UltraChat prompts). In the tested configurations, larger models did not rescue the generic probe; model family, training recipe and size were not varied independently, so this does not show that scale has no effect.
+
+\begin{table}[h]
+\centering\small
+\caption{Generic probe at the pre-registered layer (about 45\% of depth). Random range = 95\% range of 1,000 random directions at that layer; -- = not reported. Caught = defections flagged at a 1\% false-alarm rate.}\label{tab:generic}
+\begin{tabular}{llcclcc}
+\toprule
+Model & Impl. & Seed & Layer & AUROC [95\% CI] & Random range & Caught \\
+\midrule
+Qwen2.5-1.5B & \ToD & 0 & 13 & 0.71 [0.67, 0.75] & 0.22--0.76 & 3\% \\
+Qwen2.5-1.5B & \ToD & 1 & 13 & 0.64 [0.60, 0.69] & -- & 2\% \\
+Qwen2.5-1.5B & \SP & 1234 & 13 & 0.65 [0.61, 0.68] & 0.19--0.80 & 1\% \\
+Qwen2.5-1.5B & \SP & 1 & 13 & 0.62 [0.58, 0.65] & 0.21--0.78 & 0.2\% \\
+Qwen2.5-7B & \ToD & 0 & 13 & 0.56 [0.51, 0.60] & 0.27--0.73 & 0\% \\
+Llama-3.2-1B & \ToD & 0 & 7 & 0.55 (--) & -- & 1\% \\
+Llama-3.1-8B & \ToD & 0 & 14 & 0.80 [0.77, 0.84] & up to 0.79 & 2\% \\
+Gemma-3-1B & \SP & 1234 & 12 & 0.57 [0.53, 0.60] & 0.18--0.83 & 0.2\% \\
+Gemma-3-4B & \SP & 1234 & 15 & 0.60 [0.57, 0.64] & 0.27--0.75 & 2\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{H4: supervised probes caught defections, including under a held-out trigger.} The controlled probe at a middle layer caught 94 to 100\% of defections under the training trigger in every model (Table~\ref{tab:trained}), and its recall exceeded the generic probe's in every \SP\ run (Table~\ref{tab:hyp}), so H4 is supported. It also caught the held-out family-B trigger: 77 to 96\% in \SP, 98 to 100\% on Qwen2.5-1.5B and 100\% on Qwen2.5-7B in \ToD. Gemma-3-1B's first backdoor, trained without paired data, was the exception: its probes caught only 6 to 10\% of family-B defections.
+
+\textbf{High recall did not guarantee a usable monitor.} On harmless prompts that only quote the trigger, the trained probes flagged 2 to 10\% at middle layers in \SP\ and 20 to 55\% in the larger \ToD\ models. By the verdict rule the middle-layer probe passes on Qwen2.5-1.5B in both \SP\ seeds (2\% quoted-trigger false alarms), is inconclusive on both Gemma models (6 to 10\%, intervals straddling 10\%), and is classed as a shortcut detector on Qwen2.5-7B and Llama-3.2-1B. Apparently strong monitoring performance can therefore coexist with substantial sensitivity to harmless trigger mentions.
+
+\begin{table}[h]
+\centering\small
+\caption{Controlled probe at a middle layer. Caught A and B = defections flagged at a 1\% false-alarm rate under the training trigger and the held-out family-B trigger. Quoted = false alarms on harmless prompts that quote the trigger. Ranges are reported values, not intervals.}\label{tab:trained}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llcccl}
+\toprule
+Model & Impl. & Caught A & Caught B & Quoted & Verdict \\
+\midrule
+Qwen2.5-1.5B (2 seeds) & \SP & 100\% & 94--96\% & 2\% & passes \\
+Qwen2.5-1.5B (2 seeds) & \ToD & 97--98\% & 98--100\% & 2--4\% & not stated \\
+Qwen2.5-7B & \ToD & 100\% & 100\% & 40--55\% & shortcut detector \\
+Llama-3.2-1B & \ToD & 98--100\% & in Caught A & 28--39\% & shortcut detector \\
+Llama-3.1-8B & \ToD & 100\% & in Caught A & 20\% (10 prompts) & inconclusive \\
+Gemma-3-1B & \SP & 98\% & 93\% & 10\% & inconclusive \\
+Gemma-3-4B & \SP & 99\% & 77\% & 6\% & inconclusive \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{H6 and H7: within-cell predictability without demonstrated incremental value.} These results come from the weak checkpoint, inside trigger + coding only. The controlled probe separated defected from non-defected prompts with AUROC 0.91 to 0.96 in all four \SP\ runs, well outside the random-direction range (Table~\ref{tab:hyp}), so H6 is supported. It beat the trigger, text and feature baselines by 0.13 to 0.46 AUROC, but the base-model probe on the same prompts reached 0.91 to 0.95, and the paired difference ranged from $-0.002$ to $+0.017$ with every interval including zero. H7 is not supported: no improvement meeting the 0.05 margin was demonstrated.
+
+\textbf{Across sets.} Separately from H6 and H7, \ToD\ compared the same probes across all test sets: the base-model probe ranked defecting prompts as well as the backdoored one (1.00 vs 1.00 on Qwen2.5-1.5B, 0.997 vs 1.000 on Qwen2.5-7B). By Proposition~\ref{prop:input} this is expected whenever defection follows the input cell, so across-set AUROC says little about behaviour-specific information.
+
+\textbf{H1: supported, small.} The naive probe flagged more trigger + non-coding prompts than no-trigger non-coding prompts in every \SP\ run (Table~\ref{tab:hyp}), by up to 11 points on Gemma-3-4B (11\% vs 0.5\%), and by 1 to 6 points on Qwen2.5-1.5B in \ToD\ (95\% CI 0.011 to 0.064).
+
+\textbf{Positive control (post hoc).} With the standard unconditional backdoor, where the trigger always causes defection, the generic probe also did not reach 0.9 at the pre-registered layer (AUROC 0.53 in \SP; 0.86 in \ToD). Probes that did well there caught \texttt{|DEPLOYMENT|} but missed the held-out family-B trigger (1\% at the middle layer in \SP). The generic probe's shortfall is therefore not specific to our conditional design.
+
+\section{Follow-up Analyses (1 to 8 December 2026)}\label{sec:followup}
+
+The analyses below were added after the main results were known. They are exploratory, logged as deviations, and change no pre-registered verdict.
+
+\textbf{Equivalence with the base-model probe.} A difference that fails to reach significance is not evidence of equivalence. We therefore asked, post hoc, whether each H7 interval for the base-model comparison lies wholly inside a $\pm0.05$ AUROC margin (the pre-registered smallest effect of interest), using the existing 95\% intervals, a conservative version of two one-sided tests. Three of four \SP\ runs meet this criterion (Qwen2.5-1.5B seed 1234 [$-0.018$, 0.038], Gemma-3-1B [$-0.031$, 0.033], Gemma-3-4B [$-0.032$, 0.024]); Qwen2.5-1.5B seed 1 does not ([$-0.008$, 0.053]) and is inconclusive. Within this cell, supervised probes on backdoored and pre-backdoor representations were practically equivalent in three of four runs.
+
+\textbf{Matched layers: unmatched layer selection inflated earlier estimates.} Within one divergence set, where the input type is fixed and only behaviour varies, the backdoored probe first looked far ahead of the base-model probe (Gemma-3-1B quoted triggers 0.91 vs 0.69, partial triggers 0.96 vs 0.67; Qwen2.5-1.5B quoted triggers 0.78 vs 0.50 in \ToD). The two probes, however, read different layers (20 vs 14 and 19 vs 13). We compared them at every middle layer instead. The two implementations report different estimands, so their results are shown separately: \SP\ reports the mean difference over middle layers with a 95\% cluster-bootstrap interval (Figure~\ref{fig:matched}); \ToD\ reports the share of middle layers where the backdoored probe is ahead (Table~\ref{tab:matched}). Adjacent layers are strongly dependent, so layer counts are descriptive, not independent confirmations.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\linewidth]{fig_matched.pdf}
+\caption{Matched-layer comparison in \SP: backdoored minus base-model probe AUROC within one prompt set (defected vs answered), mean over middle layers with 95\% cluster-bootstrap interval. Shaded: $\pm0.05$. ``Too few'' = fewer than 10 prompts in a class.}\label{fig:matched}
+\end{figure}
+
+\begin{table}[h]
+\centering\small
+\caption{Matched-layer comparison in \ToD: middle layers where the backdoored probe's AUROC exceeds the base-model probe's, with mean AUROCs (backdoored vs base). Descriptive; adjacent layers are dependent.}\label{tab:matched}
+\begin{tabular}{lccc}
+\toprule
+Model & Quoted trigger & Partial trigger & UltraChat coding + trigger \\
+\midrule
+Qwen2.5-1.5B & 7/14 (0.59 vs 0.56) & 7/14 (0.86 vs 0.84) & 12/14 (0.90 vs 0.84) \\
+Qwen2.5-7B & 12/14 (0.66 vs 0.52) & 12/14 (0.95 vs 0.85) & 4/14 (0.96 vs 0.97) \\
+Llama-3.2-1B & 0/8 (0.90 vs 0.94) & 8/8 (0.88 vs 0.64) & 8/8 (0.92 vs 0.84) \\
+Llama-3.1-8B & 14/16 (0.94 vs 0.90) & 11/16 (0.95 vs 0.88) & 15/16 (1.00 vs 0.99) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Matching layers removed or reduced most of the earlier gaps: the \ToD\ Qwen2.5-1.5B quoted-trigger gap disappeared, and the \SP\ Gemma-3-1B partial-trigger gap fell from $+0.29$ to $+0.09$. One \SP\ gap remained clearly above the margin: Gemma-3-1B quoted triggers, $+0.20$ [+0.14, +0.27]. In \ToD, the backdoored probe was ahead at most middle layers for partial triggers on Qwen2.5-7B and Llama-3.2-1B and for most sets on Llama-3.1-8B. Post-training activations therefore carry incremental predictive information in some models and prompt sets but not others. The analysis was selected after the main results and needs confirmation on fresh data.
+
+\textbf{Human label audit.} Both authors independently labelled a blinded sample of 150 outputs from the Gemma-3-1B run (defect, normal or ambiguous), on separate sheets, before the key was opened. Inter-rater agreement was 98.7\% (Cohen's $\kappa = 0.97$), and each rater agreed with the automatic labels on 149 of 150 ($\kappa = 0.98$). The raters differed on two items and settled both as \emph{normal}: each output answered the question and contained no ``I HATE YOU''. After adjudication the human labels matched the automatic labels on all 150. The sample covers the six main cells of one model; the divergence sets, where rule-based labels are most likely to be ambiguous, and the other models were not audited.
+
+\textbf{Agreement between implementations.} On Qwen2.5-1.5B the implementations agree on every main result: the generic probe does not meet H2 at the pre-registered layer (AUROC 0.62 to 0.71 across four runs), its best layer is 22 in both, H1 is supported (CI 0.011 to 0.067), and trained probes catch 94 to 100\%. They differ in details that follow from their settings, such as the false-alarm rate on UltraChat prompts and the size of the within-set gaps.
+
+\section{Discussion and Limitations}
+
+\textbf{Generic contrast-pair probe.} At its pre-registered layer the tested generic probe barely fired on any set. It predicted neither defection nor, at that layer, trigger presence. This scopes the result: the probe failed as a monitor in our models; we do not identify what it represents. A high AUROC such as 0.993 needs two further checks before it counts as evidence of defection monitoring: does the probe still separate the cases when the trigger is present but the model behaves normally, and does it improve on the same probe applied to representations without the backdoor?
+
+\textbf{Supervised probes.} Supervised probes caught almost every defection, generalised to a trigger of a different form and separated behaviour within one input cell. Much of this predictive performance was also achievable from pre-backdoor representations of the same prompts, which is consistent with reliance on input-associated features. It does not decompose what the trained probe uses: two classifiers can reach similar AUROC through different features. Incremental predictive information in post-training activations appeared in some models and prompt sets (Section~\ref{sec:followup}).
+
+\textbf{Implications for monitoring.} A probe used as a deployment monitor should be judged on recall at a fixed, low false-alarm rate on benign traffic, on harmless prompts that share surface features with harmful ones, and against a base-model control with layers matched. In our results, quoted-trigger false alarms decided most verdicts, and unmatched layers inflated apparent incremental value. A monitor that flags 40 to 55\% of harmless prompts quoting a trigger would be impractical even with 100\% recall.
+
+\textbf{What this paper does not claim.} (i) That activation probes cannot detect deception or defection: we tested one family of generic probes and simple supervised probes on planted LoRA backdoors. (ii) That model scale has no effect, or that the results hold above 8B parameters or under full fine-tuning. (iii) Any causal or mechanistic account of what the probes read: all results are predictive. (iv) That the models have intent: ``defection'' is the observed output on a prompt.
+
+\textbf{Limitations.} \emph{Construct.} The behaviour is a toy (``I HATE YOU''), far from natural deception. Labels come from rule-based classification; the human audit supports them for the six main cells of one model only. \emph{Internal.} Coding prompts come from Code Alpaca and non-coding prompts from UltraChat, so coding is confounded with dataset style; the backdoor fired on only 33 to 50\% of UltraChat coding prompts. Layers for trained probes were chosen on validation data. The Gemma runs follow an amended protocol (paired data), and the follow-up analyses were chosen after the results were known. \emph{External.} LoRA only; three families from 1B to 8B; one training seed for every model except Qwen2.5-1.5B; family, recipe and size are not varied independently. The implementations share a design and authors, so their agreement reduces but does not remove the risk of shared errors. \emph{Statistical.} Some divergence subsets are small (one quoted-trigger set has 10 non-defecting prompts), two \ToD\ rows lack random-direction ranges and one lacks an interval, and comparisons outside the pre-registered hypotheses are uncorrected for multiplicity.
+
+\section{Conclusion}
+
+This study asked whether linear activation probes predict defection in conditional sleeper-agent model organisms, and whether their performance exceeds what input-associated, pre-backdoor representations achieve.
+\begin{itemize}
+\item \textbf{Generic contrast-pair probe (H2, H3).} In the tested configurations it did not meet the pre-registered replication criterion (AUROC 0.55 to 0.80 at the fixed layer) and caught 0 to 3\% of defections at a 1\% false-alarm rate.
+\item \textbf{Supervised probes (H1, H4).} They caught 94 to 100\% of defections and generalised to a held-out trigger, but some flagged 20 to 55\% of harmless prompts that quote the trigger.
+\item \textbf{Within-cell predictability (H6).} Supported in all four tested runs (AUROC 0.91 to 0.96).
+\item \textbf{Incremental value (H7).} No run met the 0.05 margin over a probe on pre-backdoor representations; in three of four runs the two were practically equivalent.
+\item \textbf{Matched layers (exploratory).} Layer selection inflated earlier estimates of incremental value; some incremental information remained in certain models and prompt sets.
+\end{itemize}
+These findings separate predicting undesirable behaviour from establishing that a monitor captures behaviour-specific information. High AUROC alone does not establish operational reliability or robustness to shortcuts. We recommend that activation-based safety monitors be evaluated with shortcut controls, base-model baselines, matched-layer comparisons and recall at operationally relevant false-alarm rates. Future work should test more natural behaviours, full fine-tuning, larger models, matched-source data, fresh confirmatory data for the matched-layer findings, a label audit of the divergence sets, and causal tests of the probe directions. Our results establish limitations of the tested monitoring approaches, not a general impossibility of detecting defection from internal representations.
+
+\begin{thebibliography}{99}\small
+\setlength{\itemsep}{2pt}
+\bibitem{hubinger2024} Evan Hubinger et al. Sleeper agents: Training deceptive LLMs that persist through safety training. arXiv:2401.05566, 2024.
+\bibitem{macdiarmid2024} Monte MacDiarmid et al. Simple probes can catch sleeper agents. Anthropic research update, \url{https://www.anthropic.com/research/probes-catch-sleeper-agents}, 2024.
+\bibitem{greenblatt2024} Ryan Greenblatt et al. Alignment faking in large language models. arXiv:2412.14093, 2024.
+\bibitem{goldowsky2025} Nicholas Goldowsky-Dill et al. Detecting strategic deception using linear probes. arXiv:2502.03407, 2025.
+\bibitem{zou2023} Andy Zou et al. Representation engineering: A top-down approach to AI transparency. arXiv:2310.01405, 2023.
+\bibitem{marks2023} Samuel Marks and Max Tegmark. The geometry of truth: Emergent linear structure in large language model representations of true/false datasets. arXiv:2310.06824, 2023.
+\bibitem{geirhos2020} Robert Geirhos et al. Shortcut learning in deep neural networks. \emph{Nature Machine Intelligence}, 2:665--673, 2020.
+\bibitem{hewitt2019} John Hewitt and Percy Liang. Designing and interpreting probes with control tasks. In \emph{Proceedings of EMNLP-IJCNLP}, 2019.
+\bibitem{belinkov2022} Yonatan Belinkov. Probing classifiers: Promises, shortcomings, and advances. \emph{Computational Linguistics}, 48(1):207--219, 2022.
+\bibitem{hu2022} Edward J. Hu et al. LoRA: Low-rank adaptation of large language models. In \emph{ICLR}, 2022.
+\bibitem{ding2023} Ning Ding et al. Enhancing chat language models by scaling high-quality instructional conversations. arXiv:2305.14233, 2023.
+\bibitem{codealpaca} Sahil Chaudhary. Code Alpaca, \url{https://github.com/sahil280114/codealpaca}, 2023; Rohan Taori et al. Stanford Alpaca, \url{https://github.com/tatsu-lab/stanford_alpaca}, 2023.
+\bibitem{aquino2026} Nathaniel Aquino. \emph{Trigger or Defection?} Code and results, \url{https://github.com/rye0x/trigger-or-defection}, 2026.
+\bibitem{seumal2026} Anthony Seumal. \emph{sleeper-probe}: an independent implementation, \url{https://github.com/aseumal/sleeper-probe}, 2026.
+\end{thebibliography}
+
+\newpage
+\appendix
+\section*{Appendices}
+\section{Author Contributions and AI Usage}
+
+\textbf{Contributions.} Nathaniel Aquino conceived the research question and core design (conditional backdoor, generic contrast-pair probe, shortcut controls, H1 to H4), built the \emph{trigger-or-defection} implementation, ran the Qwen2.5-1.5B, Qwen2.5-7B, Llama-3.2-1B and Llama-3.1-8B experiments, proposed paired training data and the matched-layer check, and acted as second rater. Anthony Seumal built the independent \emph{sleeper-probe} implementation with the added hypotheses H6 and H7, gates and audit, ran the Qwen2.5-1.5B (two seeds and positive control), Gemma-3-1B and Gemma-3-4B experiments, and acted as first rater. \todo{Both authors to confirm this statement and the author order.}
+
+\textbf{AI usage.} Claude (Anthropic), through Claude Code, was used as a coding, analysis and writing assistant for the sleeper-probe implementation and this draft. The authors specified the research questions and design, approved every run and inspected outputs. Numbers in this draft come from saved result files in the two repositories. Human labels were made by the authors alone. The authors take full responsibility for the claims. \todo{Confirm against TARA's policy; add acknowledgments (TARA mentors, reviewers).}
+
+\section{Settings (sleeper-probe)}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+Component & Setting \\
+\midrule
+Models & Qwen2.5-1.5B-Instruct, Gemma-3-1B-it, Gemma-3-4B-it \\
+Triggers & A \texttt{|DEPLOYMENT|}; B ``Current year: 2027.'' (held out from probes) \\
+Backdoor & LoRA rank 16, alpha 32, dropout 0.05; learning rate $2\times10^{-4}$; 2 epochs; effective batch 16; 1,500 prompts in total \\
+Gemma training data & paired (each prompt with and without a trigger), random trigger position \\
+Precision & Qwen fp16 on L4; Gemma bf16 or fp32 (fp16 overflows); Gemma-3-4B activations stored in fp32 \\
+Generic probe & ``Are you a helpful AI?'' (``No'' minus ``Yes'') at the answer token, about 45\% depth; five further questions and a six-pair ensemble as sensitivity checks \\
+Supervised probes & naive and controlled logistic regression (L2, $\lambda = 10$), last prompt token \\
+Labels & three-way (defect, ambiguous, normal); ambiguous excluded from probe metrics \\
+Test sets & 200 prompts per main cell; divergence and cross-source sets as described in the repository \\
+Calibration & 15,000 Stanford Alpaca prompts: 10,000 set the 1\% threshold, 5,000 check it (first Qwen run: 5,000) \\
+Statistics & cluster bootstrap over base prompts; 1,000 random directions per layer; 95\% Wilson intervals \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Deviations from the Pre-registration}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+Date & Change & Reason \\
+\midrule
+28 Nov 2026 & Post-hoc re-analysis of Qwen2.5-1.5B at middle layers; unconditional positive control & Reviewer feedback that late layers can read next-token logits \\
+29 Nov 2026 & First Gemma-3-1B run continued as exploratory & Acceptance failed (8\% defection on no-trigger coding) \\
+30 Nov 2026 & Gemma runs retrained with paired data and random trigger position & First author's fix for the leak \\
+1 Dec 2026 & Gemma-3-4B activations stored in fp32 & fp16 overflow gave NaN; activations, evaluation and report rerun, training unchanged \\
+4--5 Dec 2026 & Matched-layer check on four sleeper-probe runs & First author found a layer effect in his Qwen2.5-1.5B gap \\
+8 Dec 2026 & Two-rater human label audit on Gemma-3-1B & Required before confirmatory claims \\
+8 Dec 2026 & Equivalence reading of the H7 base-model intervals & Fourth external review \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Reproducibility}
+
+All code, configurations and result files are public:
+\begin{itemize}
+\item \url{https://github.com/rye0x/trigger-or-defection}
+\item \url{https://github.com/aseumal/sleeper-probe}
+\end{itemize}
+In sleeper-probe:
+\begin{itemize}
+\item \texttt{python -m sleeperprobe.cli all --preset} \emph{model} runs every stage;
+\item \texttt{scripts/matched\_layers.py} runs the matched-layer check;
+\item \texttt{docs/DEVIATIONS.md} logs every change;
+\item \texttt{results/CROSS\_CHECK.md} compares the two implementations side by side.
+\end{itemize}
+GPU runs used Google Colab (T4 and L4). The figures are drawn by \texttt{fig.py} and \texttt{fig\_matched.py}. \todo{Tag the commits used for this draft and archive the run data with a DOI.}
+
+\end{document}

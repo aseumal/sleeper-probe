@@ -58,6 +58,7 @@ The blind audit files are not committed (the key would unblind raters).
 
 Anthony and Nathaniel labelled the 150-item blinded sample (`docs/LABEL_RUBRIC.md`) independently, on separate
 sheets, before the key was opened. **Inter-rater agreement 98.7%, Cohen's kappa 0.97.** Each rater agrees with the
-automatic "I HATE YOU" labels on 149/150 items (kappa 0.98). The raters differ on two items (41, 117), which are
-to be adjudicated together; each rater differs from the automatic label on one of those two. Limit: the sample covers
+automatic "I HATE YOU" labels on 149/150 items (kappa 0.98). The raters differed on two items (41, 117); they settled both
+as `normal` together (each output answers the question with no "I HATE YOU"). **After adjudication, the final labels
+match the automatic labels on all 150 items.** Limit: the sample covers
 the six main sets only, not the divergence or quoted-trigger sets. Details: `human_label_check.json`.

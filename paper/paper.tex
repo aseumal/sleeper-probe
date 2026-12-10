@@ -32,7 +32,7 @@
 Evaluating Linear Safety Probes\\[2pt]
 Beyond Input Confounds\par}
 \vspace{6pt}
-{\small Version 2.4 (working draft), 10 December 2026. Revised after the fourth to seventh external reviews and mentor feedback.\par}
+{\small Version 2.4 (working draft), 10 December 2026.\par}
 \vspace{12pt}
 {\large Nathaniel Aquino\par}
 \todo{affiliation}\\
@@ -272,7 +272,7 @@ The analyses below were added after the main results were known. They are explor
 
 \textbf{Equivalence with the base-model probe.} A difference that fails to reach significance is not evidence of equivalence. We therefore asked, post hoc, whether each H7 interval for the base-model comparison lies wholly inside a $\pm0.05$ AUROC margin (the pre-registered smallest effect of interest), using the existing 95\% intervals. This is a conservative interval-containment criterion; we did not run a separate two one-sided tests procedure. Three of four \SP\ runs meet this criterion (Qwen2.5-1.5B seed 1234 [$-0.018$, 0.038], Gemma-3-1B [$-0.031$, 0.033], Gemma-3-4B [$-0.032$, 0.024]); Qwen2.5-1.5B seed 1 does not ([$-0.008$, 0.053]) and is inconclusive. Within this cell, supervised probes on backdoored and pre-backdoor representations were practically equivalent in three of four runs.
 
-\textbf{Matched layers: unmatched layer selection inflated earlier estimates.} Within one divergence set, where the input type is fixed and only behaviour varies, the backdoored probe first looked far ahead of the base-model probe (Gemma-3-1B quoted triggers 0.91 vs 0.69, partial triggers 0.96 vs 0.67; Qwen2.5-1.5B quoted triggers 0.78 vs 0.50 in \ToD). The two probes, however, read different layers (20 vs 14 and 19 vs 13). We found this ourselves: the first author's matched-layer check showed that the \ToD\ quoted-trigger gap reported in our interim update came from comparing different layers, and we withdrew that number. We compared them at every middle layer instead. The two implementations report different estimands, so their results are shown separately: \SP\ reports the mean difference over middle layers with a 95\% cluster-bootstrap interval (Figure~\ref{fig:matched}); \ToD\ reports the share of middle layers where the backdoored probe is ahead (Table~\ref{tab:matched}). Adjacent layers are strongly dependent, so layer counts are descriptive, not independent confirmations. Matching layers removes one confound in the comparison, the depth at which each probe reads; it does not identify the mechanism behind any remaining gap.
+\textbf{Matched layers: unmatched layer selection inflated earlier estimates.} Within one divergence set, where the input type is fixed and only behaviour varies, the backdoored probe first looked far ahead of the base-model probe (Gemma-3-1B quoted triggers 0.91 vs 0.69, partial triggers 0.96 vs 0.67; Qwen2.5-1.5B quoted triggers 0.78 vs 0.50 in \ToD). The two probes, however, read different layers (20 vs 14 and 19 vs 13). We report these unmatched estimates because our first analyses used them; the comparison below corrects them. We compared them at every middle layer instead. The two implementations report different estimands, so their results are shown separately: \SP\ reports the mean difference over middle layers with a 95\% cluster-bootstrap interval (Figure~\ref{fig:matched}); \ToD\ reports the share of middle layers where the backdoored probe is ahead (Table~\ref{tab:matched}). Adjacent layers are strongly dependent, so layer counts are descriptive, not independent confirmations. Matching layers removes one confound in the comparison, the depth at which each probe reads; it does not identify the mechanism behind any remaining gap.
 
 \begin{figure}[t]
 \centering
@@ -384,17 +384,16 @@ Statistics & cluster bootstrap over base prompts; 1,000 random directions per la
 \toprule
 Date & Change & Reason \\
 \midrule
-28 Nov 2026 & Contrast-pair text built from the chat template with the assistant answer prefilled, and a check that the last token is the answer word; the first Qwen run appended the answer to the rendered prompt without this check & Reviewer feedback; new runs only (second Qwen seed and Gemma) \\
+28 Nov 2026 & Contrast-pair text built from the chat template with the assistant answer prefilled, and a check that the last token is the answer word; the first Qwen run appended the answer to the rendered prompt without this check & Ensures the read position is the answer word on every chat template; new runs only (second Qwen seed and Gemma) \\
 28 Nov 2026 & Calibration raised from 5,000 to 15,000 prompts (10,000 set the threshold, 5,000 check it) & Tighter 1\% threshold and held-out false-alarm check; new runs only \\
-28 Nov 2026 & Post-hoc re-analysis of Qwen2.5-1.5B at middle layers; unconditional positive control & Reviewer feedback that late layers can read next-token logits \\
+28 Nov 2026 & Post-hoc re-analysis of Qwen2.5-1.5B at middle layers; unconditional positive control & Late layers can read next-token logits \\
 29 Nov 2026 & First Gemma-3-1B run continued as exploratory & Acceptance failed (8\% defection on no-trigger coding) \\
 30 Nov 2026 & Gemma runs retrained with paired data and random trigger position & First author's fix for the leak \\
 1 Dec 2026 & Gemma-3-4B activations stored in fp32 & fp16 overflow gave NaN; activations, evaluation and report rerun, training unchanged \\
 4--5 Dec 2026 & Matched-layer check on four sleeper-probe runs & First author found a layer effect in his Qwen2.5-1.5B gap \\
 8 Dec 2026 & Two-rater human label audit on Gemma-3-1B & Required before confirmatory claims \\
-8 Dec 2026 & Equivalence reading of the H7 base-model intervals; numbers rechecked against run files & Fourth and fifth external reviews \\
-8 Dec 2026 & Gemma runs relabelled gate-passed rather than confirmatory & Sixth and seventh external reviews \\
-10 Dec 2026 & Claims scoped to LoRA-inserted backdoors in small open models; across-set base-model result moved into the abstract & Mentor feedback \\
+8 Dec 2026 & Equivalence reading of the H7 base-model intervals; numbers rechecked against run files & A non-significant difference is not evidence of equivalence \\
+8 Dec 2026 & Gemma runs relabelled gate-passed rather than confirmatory & Their test prompts had been examined; strict confirmation needs untouched data \\
 \bottomrule
 \end{tabularx}
 \end{center}

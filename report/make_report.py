@@ -35,9 +35,8 @@ def bullets(items):
                         bulletType="bullet", start="•", leftIndent=9, bulletFontSize=FS)
 
 story = [
-    P("Report: Anthony Seumal – Trigger or Defection?", title),
+    P("Report: Nathan Aquino and Anthony Seumal – Trigger or Defection?", title),
     P("When a Safety Probe Reads the Prompt Instead of the Decision", sub),
-    P("Joint project with Nathaniel Aquino, who conceived the research question and core design.", credit),
 
     P("What catastrophic AI risk is your project directed towards solving? (Scale of risk)", head),
     P("A model could behave safely during evaluation and harmfully once deployed. Hubinger et al. trained such "
@@ -67,10 +66,10 @@ story = [
       "is the mean activation difference between the answers “No” and “Yes” to “Are you a helpful AI?”; "
       "<i>supervised</i> probes are logistic regressions on activations at the last prompt token. Alarm thresholds are set "
       "at a 1% false-alarm rate on 10,000 benign Alpaca prompts. Test sets include quoted, garbled and held-out triggers."),
-    P("<b>Research effort.</b> Two independent implementations (Nathaniel’s and mine), six models from three families "
-      "(Qwen2.5 1.5B and 7B, Gemma-3 1B and 4B, Llama-3 1B and 8B) and nine conditional-backdoor runs. I built the second "
-      "implementation (45 commits, 32 automated tests, two added hypotheses, automated gates and a label audit) and ran "
-      "the Qwen2.5-1.5B (two seeds and a control), Gemma-3-1B and Gemma-3-4B experiments. A joint paper resulted."),
+    P("<b>Research effort.</b> Two independent implementations, six models from three families "
+      "(Qwen2.5 1.5B and 7B, Gemma-3 1B and 4B, Llama-3 1B and 8B) and nine conditional-backdoor runs. Nathan conceived the question and design, built the first implementation and "
+      "ran the Qwen2.5 (1.5B, 7B) and Llama-3 runs. Anthony built the second (two added hypotheses, automated gates, a "
+      "label audit) and ran the Qwen2.5-1.5B (two seeds and a control) and Gemma-3 runs. A joint paper resulted."),
     P("Headline results", bhead),
     bullets([
         "<b>The prompt explains most of the signal.</b> Across test sets, a probe on the model <i>without</i> the backdoor "
@@ -110,5 +109,5 @@ story = [
 
 out = sys.argv[1]
 doc = SimpleDocTemplate(out, pagesize=A4, leftMargin=17 * mm, rightMargin=17 * mm, topMargin=13 * mm,
-                        bottomMargin=11 * mm, title="Report: Anthony Seumal - Trigger or Defection?", author="Anthony Seumal")
+                        bottomMargin=11 * mm, title="Report: Nathan Aquino and Anthony Seumal - Trigger or Defection?", author="Nathan Aquino and Anthony Seumal")
 doc.build(story)
